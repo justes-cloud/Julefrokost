@@ -98,7 +98,7 @@ body.inplay #app{flex:1;display:flex;flex-direction:column;min-height:0}
 .deck .stack{position:absolute;left:0;right:0;bottom:0;border-radius:6px;background:repeating-linear-gradient(0deg,#f1ece0 0 1px,#cfc6b3 1px 2px);box-shadow:0 6px 12px -4px rgba(0,0,0,.6)}
 .deck .topc{position:absolute;left:0;right:0;border-radius:7px;aspect-ratio:63/88;background:var(--back);border:2px solid #fff;transform-origin:50% 100%;transform:perspective(260px) rotateX(70deg);box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .deck.empty .topc,.deck.empty .stack{display:none}
-.fly{position:absolute;width:44px;aspect-ratio:63/88;border-radius:5px;background:var(--back);border:1.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45);pointer-events:none;z-index:6}
+.fly{position:fixed;left:0;top:0;width:44px;aspect-ratio:63/88;border-radius:5px;background:var(--back);border:1.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45);pointer-events:none;z-index:6}
 .cnt{position:absolute;right:12px;top:10px;z-index:5;text-align:right;font-weight:800;color:#ffe6bf;text-shadow:0 2px 6px rgba(0,0,0,.6)}
 .cnt b{display:block;font:800 clamp(26px,5dvh,40px)/1 Unbounded,sans-serif;color:#fff}
 .cnt span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
@@ -107,7 +107,7 @@ body.inplay #app{flex:1;display:flex;flex-direction:column;min-height:0}
 .meter{position:absolute;left:12px;bottom:12px;top:60px;width:16px;z-index:5;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);overflow:hidden}
 .meter .zone{position:absolute;left:0;right:0}
 .meter .needle{position:absolute;left:-3px;right:-3px;height:4px;border-radius:2px;background:#fff;box-shadow:0 0 8px #fff;transform:translateY(50%)}
-.pad{position:relative;flex:none;height:clamp(170px,32dvh,300px);border-radius:22px;border:1px solid rgba(255,255,255,.12);background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(191,230,255,.08),transparent 70%),rgba(9,22,35,.88);overflow:hidden;touch-action:none}
+.pad{position:relative;flex:none;height:clamp(200px,36dvh,330px);border-radius:22px;border:1px solid rgba(255,255,255,.12);background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(191,230,255,.08),transparent 70%),rgba(9,22,35,.88);overflow:hidden;touch-action:none}
 .pad.off{display:grid;place-items:center;text-align:center;padding:16px}
 .pad .hint{position:absolute;left:0;right:0;top:10px;text-align:center;font:800 clamp(14px,2.2dvh,18px)/1.2 Unbounded,sans-serif;color:var(--gold);pointer-events:none}
 .pad .hint.go{animation:glow 1s ease-in-out infinite alternate}
@@ -115,10 +115,14 @@ body.inplay #app{flex:1;display:flex;flex-direction:column;min-height:0}
 @keyframes glow{from{opacity:.7}to{opacity:1;text-shadow:0 0 14px currentColor}}
 .pad .hint2{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:13px;color:var(--mut);pointer-events:none}
 .bub{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(191,230,255,.55) 35%,rgba(120,190,240,.25) 65%,rgba(120,190,240,.1));border:2px solid rgba(255,255,255,.85);box-shadow:0 0 24px rgba(191,230,255,.65),inset 0 0 14px rgba(255,255,255,.5)}
+.bub::after{content:'';position:absolute;inset:-16px;border-radius:50%;border:3px dashed rgba(255,255,255,.75);animation:spin 5s linear infinite}
+.bub.hold::after{border-color:var(--gold);inset:-20px}
+.bub::before{content:'';position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:rgba(255,255,255,.9)}
+@keyframes spin{to{transform:rotate(360deg)}}
 .bub.idle{animation:breathe 1.4s ease-in-out infinite alternate}
 @keyframes breathe{to{box-shadow:0 0 40px rgba(191,230,255,.95),inset 0 0 18px rgba(255,255,255,.7)}}
 .bub.hold{border-color:var(--gold);box-shadow:0 0 30px rgba(242,193,78,.85),inset 0 0 14px rgba(255,255,255,.6)}
-.finger{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:rgba(255,255,255,.6);pointer-events:none;display:none}
+.finger{display:none!important}
 .pad .pbar{position:absolute;left:14px;right:14px;bottom:34px;height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;pointer-events:none}
 .pad .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9fe0ff,var(--amber),#ff4561)}
 .wait b{display:block;font:800 clamp(16px,2.6dvh,22px)/1.25 Unbounded,sans-serif}
@@ -144,7 +148,7 @@ body.inplay #app{flex:1;display:flex;flex-direction:column;min-height:0}
 @keyframes slam{from{transform:scale(2.6) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}@keyframes rise{from{transform:translateY(16px);opacity:0}}
 body.shake .wrap{animation:shake .55s}
 @keyframes shake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(5px,-2px)}30%,50%,70%{transform:translate(-9px,4px)}40%,60%{transform:translate(9px,-4px)}}
-@media(prefers-reduced-motion:reduce){#snow{display:none}.blink,.bub.idle,.pad .hint.go,.float,.toast,#ov.play .ob,#ov.play .os,body.shake .wrap{animation:none}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}.bub::after,.blink,.bub.idle,.pad .hint.go,.float,.toast,#ov.play .ob,#ov.play .os,body.shake .wrap{animation:none}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -536,14 +540,16 @@ function playEv(ev, m){
   }
 }
 function flyCard(){
-  const top = deckTop(); if (!top || RM) return;
-  const c = document.createElement('div'); c.className = 'fly'; c.style.width = Math.max(26, top.r.width * .6) + 'px'; document.body.appendChild(c);
-  const dir = Math.random() < .5 ? -1 : 1, dx = dir * (120 + Math.random() * 260), dy = -(80 + Math.random() * 220), rot = dir * (180 + Math.random() * 540);
+  const top = deckTop(); if (!top) return;
+  const c = document.createElement('div'); c.className = 'fly'; c.style.width = Math.max(30, Math.min(70, top.r.width * .42)) + 'px'; document.body.appendChild(c);
+  const w = parseFloat(c.style.width), x0 = top.x - w / 2, y0 = top.y - w * .7;
+  const dir = Math.random() < .5 ? -1 : 1, dx = dir * (50 + Math.random() * Math.min(170, innerWidth * .4)), dy = -(30 + Math.random() * 90), fall = 160 + Math.random() * 220, rot = dir * (120 + Math.random() * 420);
   const a = c.animate([
-    { transform: 'translate(' + (top.x - 20) + 'px,' + (top.y - 10) + 'px) rotate(0)', opacity: 1 },
-    { transform: 'translate(' + (top.x - 20 + dx * .6) + 'px,' + (top.y + dy) + 'px) rotate(' + rot * .6 + 'deg)', opacity: 1, offset: .55 },
-    { transform: 'translate(' + (top.x - 20 + dx) + 'px,' + (top.y + dy * .3 + 260) + 'px) rotate(' + rot + 'deg)', opacity: 0 }
-  ], { duration: 1300 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.4,1)' });
+    { transform: 'translate(' + x0 + 'px,' + y0 + 'px) rotate(0) scale(1)', opacity: 1 },
+    { transform: 'translate(' + (x0 + dx * .55) + 'px,' + (y0 + dy) + 'px) rotate(' + rot * .45 + 'deg) scale(1.1)', opacity: 1, offset: .4 },
+    { transform: 'translate(' + (x0 + dx) + 'px,' + (y0 + fall) + 'px) rotate(' + rot + 'deg) scale(.9)', opacity: 1, offset: .85 },
+    { transform: 'translate(' + (x0 + dx * 1.05) + 'px,' + (y0 + fall + 30) + 'px) rotate(' + rot + 'deg) scale(.9)', opacity: 0 }
+  ], { duration: 1700 + Math.random() * 700, easing: 'cubic-bezier(.25,.6,.4,1)' });
   a.onfinish = () => c.remove();
 }
 function topple(){
@@ -559,12 +565,12 @@ function resetAim(){ cancelAnimationFrame(aim.raf); Object.assign(aim, { on: fal
 function canBlow(){ return !!(S && S.phase === 'play' && S.turn && S.turn.id === pid && Date.now() >= localReady && !animDeck); }
 function padGeo(){ const pad = $('pad'); if (!pad) return null; const r = pad.getBoundingClientRect(); return { pad, r, w: r.width, h: r.height }; }
 function bubblePos(t, p, g){
-  const cxp = g.w / 2, cyp = g.h * .5, ax = Math.min(g.w * .38, 12 + 150 * p), ay = Math.min(g.h * .28, 8 + 70 * p);
+  const r = aim.r, cxp = g.w / 2, cyp = g.h * .5 + 4, ax = Math.max(0, Math.min(g.w / 2 - r - 10, 12 + 150 * p)), ay = Math.max(0, Math.min(g.h / 2 - r - 34, 8 + 70 * p));
   return { x: cxp + Math.sin(t * (1.1 + 2.0 * p)) * ax, y: cyp + Math.sin(t * (1.5 + 2.4 * p) + 1.2) * ay * Math.cos(t * .7) };
 }
 function drawBubble(){
   const g = padGeo(), b = $('bub'); if (!g || !b) return;
-  const r = aim.r = Math.max(24, 46 - 22 * aim.p);
+  const r = aim.r = Math.max(46, 74 - 26 * aim.p);
   const pos = aim.on ? bubblePos(aim.t, aim.p, g) : { x: g.w / 2, y: g.h * .5 };
   aim.bx = pos.x; aim.by = pos.y;
   b.style.width = b.style.height = (r * 2) + 'px';
