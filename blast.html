@@ -180,8 +180,8 @@ body.shake .wrap{animation:shake .55s}
 
 .gpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:0 0 12px;max-height:46dvh;overflow:auto}
 .gp{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 10px;border-radius:14px;border:2px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);font-weight:800;text-align:left;color:var(--ink)}
-.gp span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gp .av{width:32px;height:32px;font-size:14px}
+.gp span:not(.av){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gp .av{flex:none;width:32px;height:32px;font-size:14px}
 .gp:not(:disabled):active{transform:scale(.96)}
 .gp:disabled{opacity:1;cursor:default}
 .gp.chosen{border-color:var(--gold);background:rgba(242,193,78,.18);box-shadow:0 0 18px -4px rgba(242,193,78,.7)}
@@ -800,7 +800,7 @@ function render(){
   if (mode === 'home'){
     app.innerHTML = st() + '<div class="card"><label for="nm">Dit navn</label><input id="nm" maxlength="16" value="' + esc(myName) + '" autocomplete="nickname"><button class="btn go wide" style="margin-top:12px" data-act="create">Opret nyt spil</button></div>' +
       '<div class="card"><label for="jc">Har du en spilkode?</label><div class="row"><input id="jc" maxlength="4" placeholder="ABCD" autocomplete="off" style="text-transform:uppercase;flex:1 1 7em;letter-spacing:.1em;font-weight:700"><button class="btn" data-act="join" style="flex:0 0 auto">Deltag</button></div></div>' +
-      '<div class="card"><label>Prøv selv mod computeren</label><p class="sub" style="margin:0 0 10px">Øv dig i at puste, inden I spiller rigtigt.</p><div class="row"><button class="btn ghost" data-act="demo" data-n="1">1 modstander</button><button class="btn ghost" data-act="demo" data-n="3">3</button><button class="btn ghost" data-act="demo" data-n="6">6</button></div></div>' + rulesCard();
+      '<div class="card"><label>Prøv selv mod computeren</label><p class="sub" style="margin:0 0 10px">Øv dig i at puste, inden I spiller rigtigt.</p><div class="row"><button class="btn ghost" data-act="demo" data-n="1">1 modstander</button><button class="btn ghost" data-act="demo" data-n="3">3</button><button class="btn ghost" data-act="demo" data-n="6">6</button><button class="btn ghost" data-act="demo" data-n="11">11</button></div></div>' + rulesCard();
     return;
   }
   if (mode === 'joinname'){ app.innerHTML = st() + '<div class="card"><p class="big" style="margin:0 0 10px">Deltag i spil ' + esc(code) + '</p><label for="nm">Dit navn</label><input id="nm" maxlength="16" value="' + esc(myName) + '" autocomplete="nickname"><button class="btn go wide" style="margin-top:12px" data-act="joinname">Deltag</button></div>' + rulesCard(); return; }

@@ -942,7 +942,7 @@ function render(){
   if (mode === 'home'){
     app.innerHTML = st() + '<div class="card"><label for="nm">Dit navn</label><input id="nm" maxlength="16" value="' + esc(myName) + '" autocomplete="nickname"><button class="btn go wide" style="margin-top:12px" data-act="create">Opret nyt spil</button></div>' +
       '<div class="card"><label for="jc">Har du en spilkode?</label><div class="row"><input id="jc" maxlength="4" placeholder="ABCD" autocomplete="off" style="text-transform:uppercase;flex:1 1 7em;letter-spacing:.1em;font-weight:700"><button class="btn" data-act="join" style="flex:0 0 auto">Deltag</button></div></div>' +
-      '<div class="card"><label>Prøv selv mod computeren</label><p class="sub" style="margin:0 0 10px">Spil alene mod computerspillere for at lære spillet at kende.</p><div class="row"><button class="btn ghost" data-act="demo" data-n="1">1 modstander</button><button class="btn ghost" data-act="demo" data-n="4">4</button><button class="btn ghost" data-act="demo" data-n="10">10</button></div></div>' +
+      '<div class="card"><label>Prøv selv mod computeren</label><p class="sub" style="margin:0 0 10px">Spil alene mod computerspillere for at lære spillet at kende.</p><div class="row"><button class="btn ghost" data-act="demo" data-n="1">1 modstander</button><button class="btn ghost" data-act="demo" data-n="4">4</button><button class="btn ghost" data-act="demo" data-n="10">10</button><button class="btn ghost" data-act="demo" data-n="11">11</button></div></div>' +
       rulesCard(false);
     return;
   }
