@@ -201,6 +201,14 @@ body.shake .wrap{animation:shake .55s}
 .stabw .sbar{flex:1;height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
 .stabw .sbar i{display:block;height:100%;background:#35c97c;transition:width .15s,background .2s}
 .stabw.low{color:#ff6b7d}.stabw.low .sbar i{background:#ff4561}
+
+.cnt>span{display:block}
+.aceleft{position:absolute;right:12px;bottom:12px;z-index:5;display:inline-flex;align-items:center;gap:8px;padding:5px 10px 5px 6px;border-radius:12px;background:rgba(7,18,29,.7);border:1px solid rgba(242,193,78,.55);text-shadow:none;color:#ffe6bf;font-size:13px;letter-spacing:0;text-transform:none}
+.aceleft span b{display:inline;font:800 16px/1 Unbounded,sans-serif;color:var(--gold)}
+.aceleft .acei{position:relative;display:grid;place-items:center;width:20px;height:28px;border-radius:4px;background:#fff;color:#1b2330;font:800 9px/1 Unbounded,sans-serif;opacity:1}
+.aceleft .acei i{font-style:normal;font-size:12px;line-height:1}
+.aceleft .acei{grid-template-rows:auto auto;padding-top:2px}
+.aceleft.none{border-color:rgba(255,255,255,.15);opacity:.6}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -351,7 +359,7 @@ function pub(){
   const now = Date.now();
   return { t: 'state', phase: HS.phase, code: HS.code, drunk: HS.drunk, host: pid, deck: HS.deck, bunke: HS.bunke, band: HS.band, ev: HS.ev, turn: HS.turn,
     left: HS.phase === 'play' ? Math.max(0, HS.deadline - now) : 0, ready: HS.phase === 'play' ? Math.max(0, HS.readyAt - now) : 0,
-    full: HS.full || DECK, decks: HS.decks || 1, pending: HS.pending || null, gave: HS.gave || null, order: HS.order, players: HS.players.map(p => ({ id: p.id, name: p.name, on: online(p), topples: p.topples, cards: p.cards, blows: p.blows, coughs: p.coughs, bot: !!p.bot })) };
+    full: HS.full || DECK, decks: HS.decks || 1, aces: Array.isArray(HS.cards) ? HS.cards.filter(c => c % 13 === 0).length : 4 * (HS.decks || 1), acesTotal: 4 * (HS.decks || 1), pending: HS.pending || null, gave: HS.gave || null, order: HS.order, players: HS.players.map(p => ({ id: p.id, name: p.name, on: online(p), topples: p.topples, cards: p.cards, blows: p.blows, coughs: p.coughs, bot: !!p.bot })) };
 }
 function broadcast(){
   if (!demo) store.set('bc-host', HS);
@@ -406,7 +414,7 @@ function newShuffle(){ const a = Array.from({ length: HS.full || DECK }, (_, i) 
 function resolveBlow(p, pw, gust, wob){
   if (!Array.isArray(HS.cards) || HS.cards.length !== HS.deck) newShuffle(), HS.cards.length = HS.deck;
   wob = wob || 0;
-  const D = HS.deck, T = Math.max(MINP + .05, HS.T - .25 * wob);
+  const D = HS.deck, T = Math.max(MINP + .05, HS.T - .25 * wob), acesBefore = HS.cards.filter(c => c % 13 === 0).length;
   p.blows++; if (gust) p.coughs++;
   let kind, n = 0;
   if (pw >= T) kind = 'topple';
@@ -416,7 +424,7 @@ function resolveBlow(p, pw, gust, wob){
     kind = n >= D ? 'topple' : 'blow';
   }
   if (kind === 'topple'){
-    p.topples++; HS.ev = { seq: ++HS.seq, kind, by: p.id, n: D, p: pw, gust, before: D, bunke: HS.bunke, last: pw < T }; HS.bunke++; newTower();
+    p.topples++; HS.ev = { seq: ++HS.seq, kind, by: p.id, n: D, p: pw, gust, before: D, acesBefore, bunke: HS.bunke, last: pw < T }; HS.bunke++; newTower();
     if (HS.drunk){
       HS.pending = { kind: 'loser', by: p.id, why: pw < T ? 'last' : gust ? 'gust' : (wob > .35 && pw < HS.T) ? 'shaky' : 'hard', seq: ++HS.seq }; HS.turn = null; clearTimeout(botT);
       const humans = HS.players.filter(q => q.id !== p.id && !q.bot && online(q));
@@ -426,7 +434,7 @@ function resolveBlow(p, pw, gust, wob){
   }
   else {
     p.cards += n; const taken = HS.cards.splice(0, n), aces = taken.filter(c => c % 13 === 0).length;
-    HS.ev = { seq: ++HS.seq, kind, by: p.id, n, p: pw, gust, before: D, bunke: HS.bunke, aces }; HS.deck = D - n;
+    HS.ev = { seq: ++HS.seq, kind, by: p.id, n, p: pw, gust, before: D, acesBefore, bunke: HS.bunke, aces }; HS.deck = D - n;
     if (HS.drunk && aces){
       HS.pending = { kind: 'ace', by: p.id, n: aces, to: [], seq: ++HS.seq }; HS.turn = null; clearTimeout(botT);
       if (p.bot) botGive(p.id, HS.pending.seq);
@@ -595,7 +603,7 @@ function send(msg){
 
 /* ---------- client ---------- */
 let mode = 'home', status = '', S = null, lastSeq = 0, localDeadline = 0, localReady = 0, lastBeep = -1, menuOpen = false, sheet = false, fsAuto = true;
-let liveW = 0, lastGaveSeq = 0, lastPendSeq = 0, pendShowAt = 0, animDeck = null, liveP = 0, liveBy = null, lastTurnSeq = 0;
+let animAces = null, liveW = 0, lastGaveSeq = 0, lastPendSeq = 0, pendShowAt = 0, animDeck = null, liveP = 0, liveBy = null, lastTurnSeq = 0;
 function onMsg(m){
   if (!m || typeof m !== 'object') return;
   if (m.t === 'deny'){ denied = true; status = typeof m.why === 'string' ? m.why : 'Du kan ikke deltage.'; S = null; clearTimeout(retryT); try { conn && conn.close(); } catch (e) {} render(); return; }
@@ -616,7 +624,7 @@ function onState(m){
   localDeadline = Date.now() + (+m.left || 0); localReady = Date.now() + (+m.ready || 0);
   const newTurn = m.turn && m.turn.seq !== lastTurnSeq;
   if (newTurn){ lastTurnSeq = m.turn.seq; liveP = 0; liveBy = m.turn.id; resetAim(); }
-  if (fresh && (ev.kind === 'blow' || ev.kind === 'topple')) animDeck = ev.before;
+  if (fresh && (ev.kind === 'blow' || ev.kind === 'topple')){ animDeck = ev.before; animAces = typeof ev.acesBefore === 'number' ? ev.acesBefore : null; }
   render();
   if (fresh) playEv(ev, m);
   if (m.gave && m.gave.seq !== lastGaveSeq){
@@ -781,6 +789,7 @@ const rulesCard = () => '<div class="card"><label>Sådan spiller I</label><ul cl
   '<li>Mindst ét kort skal af, før turen går videre.</li>' +
   '<li><b>Puster du for hårdt, vælter hele bunken af flasken</b>, og så skal du tage et shot. Spillet venter, til en af de andre godkender, at det er taget. Måleren viser, hvor faren ligger, men ikke helt præcist. Puster du det sidste kort af, er bunken også væk.</li>' +
   '<li>Så lægges kortene op igen, og I fortsætter, så længe I gider.</li>' +
+  '<li>Alle kan se, hvor mange kort der er tilbage i tårnet (øverst til højre), og hvor mange esser der er tilbage (nederst til højre).</li>' +
   '<li><b>Es med drukspil:</b> er der et es blandt de kort, du puster af, må du give et shot væk. Du vælger på skærmen, hvem der skal have det, og alle kan se, hvem du vælger. Når de har drukket, er det dig, der sætter spillet i gang igen.</li>' +
   '<li>Du har ' + TURN_SECS + ' sekunder til din tur.</li></ul></div>';
 const BOTTLE = '<svg viewBox="0 0 60 170" aria-hidden="true"><defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#2c1406"/><stop offset=".35" stop-color="#6b3410"/><stop offset=".55" stop-color="#8a4a18"/><stop offset="1" stop-color="#2c1406"/></linearGradient></defs>' +
@@ -844,7 +853,7 @@ function play(){
   h += '<div class="order">' + ord.map(p => '<span class="oc' + (cur && p.id === cur.id ? ' now' : '') + (!p.on ? ' off' : '') + '">' + avatar(p) + esc(p.name) + (p.topples ? ' <b>' + p.topples + '</b>' : '') + '</span>').join('') + '</div>';
   const deckH = Math.max(0, deckN) * Math.min(.55, 66 / (S.full || DECK));
   h += '<div class="stage"><span class="lamp"></span>' + (cur ? '<div class="who">' + avatar(cur) + '<span>' + (mine ? 'Din tur' : esc(cur.name)) + '</span></div>' : '') +
-    '<div class="cnt"><b>' + deckN + '</b><span>kort tilbage</span></div>' +
+    '<div class="cnt"><b>' + deckN + '</b><span>kort tilbage</span></div>' + (() => { const a = animDeck != null && animAces != null ? animAces : (S.aces != null ? S.aces : 4), t = S.acesTotal || 4; return '<div class="aceleft' + (a === 0 ? ' none' : '') + '" aria-label="' + a + ' af ' + t + ' esser tilbage"><span class="acei" aria-hidden="true">E<i>♠</i></span><span><b>' + a + '</b> af ' + t + ' esser tilbage</span></div>'; })() +
     '<div class="meter" aria-hidden="true"><span class="zone" style="bottom:0;height:' + (MINP / 1.1 * 100) + '%;background:rgba(255,255,255,.12)"></span><span class="zone" style="bottom:' + (MINP / 1.1 * 100) + '%;height:' + ((band.lo - MINP) / 1.1 * 100) + '%;background:linear-gradient(0deg,rgba(53,201,124,.35),rgba(53,201,124,.7))"></span><span class="zone" style="bottom:' + (band.lo / 1.1 * 100) + '%;height:' + ((band.hi - band.lo) / 1.1 * 100) + '%;background:linear-gradient(0deg,rgba(255,181,71,.7),rgba(232,37,63,.85))"></span><span class="zone" style="bottom:' + (band.hi / 1.1 * 100) + '%;top:0;background:rgba(232,37,63,.9)"></span><span class="zone creep" id="creep" style="bottom:0;height:0"></span><span class="needle" id="needle" style="bottom:0"></span></div>' +
     '<div class="bottle">' + BOTTLE + '</div>' +
     '<div class="deck' + (deckN <= 0 ? ' empty' : '') + '" style="transform:translateX(-50%)"><span class="stack" style="height:' + (deckH + 2) + 'px"></span><span class="topc" style="bottom:' + deckH + 'px"></span></div></div>';
