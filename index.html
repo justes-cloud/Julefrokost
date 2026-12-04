@@ -26,13 +26,15 @@ body{margin:0;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;min-he
 .blink{animation:blink 1.4s ease-in-out infinite alternate}@keyframes blink{to{opacity:.25}}
 .sleigh{animation:fly 22s linear infinite}@keyframes fly{from{transform:translateX(-160px)}to{transform:translateX(720px)}}
 .rotor,.sails{transform-box:fill-box;transform-origin:center;animation:spin 6s linear infinite}.sails{animation-duration:16s}@keyframes spin{to{transform:rotate(360deg)}}
-.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(30px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(30px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 header{text-align:center;margin:6px 0 22px}
 .kicker{display:inline-block;font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
 h1{font:800 clamp(32px,9vw,58px)/1.02 Unbounded,system-ui,sans-serif;letter-spacing:-.03em;margin:0 0 12px;text-wrap:balance;background:linear-gradient(180deg,#fff 40%,#ffd9a0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(242,193,78,.25))}
 .lead{color:var(--mut);margin:0 auto;max-width:34em;text-wrap:pretty}
 .games{display:grid;gap:16px;grid-template-columns:1fr}
 @media(min-width:760px){.games{grid-template-columns:1fr 1fr}}
+@media(min-width:1100px){.games{grid-template-columns:repeat(3,1fr)}}
+.game.amb .play{background:linear-gradient(135deg,#ffb547,#e07a12);color:#2a1606;box-shadow:0 12px 28px -10px rgba(255,160,60,.8),inset 0 1px 0 rgba(255,255,255,.35)}
 .game{position:relative;display:flex;flex-direction:column;text-decoration:none;color:inherit;border-radius:26px;overflow:hidden;background:rgba(18,40,60,.62);border:1px solid rgba(255,255,255,.1);box-shadow:0 22px 50px -24px rgba(0,0,0,.85);transition:transform .18s,box-shadow .25s,border-color .25s}
 .game:hover{transform:translateY(-3px);border-color:rgba(242,193,78,.45);box-shadow:0 28px 60px -24px rgba(0,0,0,.9),0 0 0 1px rgba(242,193,78,.25)}
 .game:active{transform:scale(.985)}
@@ -60,11 +62,10 @@ footer{text-align:center;color:var(--mut);font-size:13px;margin-top:18px}
   <header>
     <span class="kicker">Julefrokost-udgaven</span>
     <h1>Julefrokost på Fanø</h1>
-    <p class="lead">To spil til hele bordet, alle mod alle. Hver spiller bruger sin egen telefon. Ingen app og intet login.</p>
+    <p class="lead">Tre spil til hele bordet. Hver spiller bruger sin egen telefon. Ingen app og intet login.</p>
   </header>
   <main class="games">
     <a class="game" href="sne.html">
-      <span class="badge">Nyt</span>
         <svg class="art" viewBox="0 0 560 200" role="img" aria-label="Sneboldkamp på stranden ved Fanø Bad en julenat med Hjørnekroen fra Nordby og Vesterhavet i baggrunden">
     <defs>
       <linearGradient id="sb-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081427"/><stop offset="1" stop-color="#25496a"/></linearGradient>
@@ -212,6 +213,33 @@ footer{text-align:center;color:var(--mut);font-size:13px;margin-top:18px}
         <p>Sænke slagskibe i Grådyb mellem Esbjerg og Fanø. Alle skyder på samme tid, og den sidste flåde på vandet vinder.</p>
         <div class="chips"><span class="chip">2 til 15 spillere</span><span class="chip">5 til 10 min</span><span class="chip">Drukspil</span></div>
         <span class="play">Spil Juleslaget <span aria-hidden="true">›</span></span>
+      </div>
+    </a>
+    <a class="game amb" href="blast.html">
+      <span class="badge">Nyt</span>
+  <svg class="art" viewBox="0 0 560 220" role="img" aria-label="En bunke spillekort balancerer på en flaske i en krostue, mens kort blæser af bunken">
+    <defs><linearGradient id="bh-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1612"/><stop offset="1" stop-color="#2e2016"/></linearGradient>
+    <radialGradient id="bh-l" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".5"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bh-g" x1="0" x2="1"><stop offset="0" stop-color="#2c1406"/><stop offset=".4" stop-color="#7a3e14"/><stop offset="1" stop-color="#2c1406"/></linearGradient></defs>
+    <rect width="560" height="220" fill="url(#bh-w)"/><rect width="560" height="220" fill="url(#bh-l)"/>
+    <g stroke="#3a2a1e" stroke-width="2"><path d="M0 40H560M0 80H560"/></g>
+    <rect x="40" y="18" width="70" height="52" rx="4" fill="#0e2232" stroke="#5a3a22" stroke-width="5"/><circle cx="62" cy="34" r="6" fill="#fdf3c4"/><g fill="#fff"><circle cx="90" cy="30" r="1"/><circle cx="80" cy="50" r="1"/><circle cx="55" cy="56" r="1.2"/></g>
+    <rect x="450" y="18" width="70" height="52" rx="4" fill="#0e2232" stroke="#5a3a22" stroke-width="5"/><g fill="#fff"><circle cx="470" cy="34" r="1.2"/><circle cx="500" cy="44" r="1"/><circle cx="485" cy="58" r="1"/></g>
+    <path d="M100 10Q190 24 280 18T460 10" stroke="#2f8a3e" stroke-width="1.5" fill="none"/>
+    <g fill="#e8253f" class="blink"><circle cx="130" cy="14" r="2.5"/><circle cx="210" cy="19" r="2.5"/><circle cx="350" cy="16" r="2.5"/><circle cx="430" cy="12" r="2.5"/></g><g fill="#f2c14e"><circle cx="170" cy="18" r="2.5"/><circle cx="280" cy="18" r="2.5"/><circle cx="390" cy="14" r="2.5"/></g>
+    <rect y="168" width="560" height="52" fill="#4a2f1c"/><rect y="166" width="560" height="5" fill="#6b4528"/>
+    <ellipse cx="280" cy="168" rx="70" ry="6" fill="#000" opacity=".35"/>
+    <g transform="translate(258,92)"><path d="M16 0h12v6c0 5 2 8 5 14 5 8 9 14 9 24v26c0 4-3 6-7 6H9c-4 0-7-2-7-6V44c0-10 4-16 9-24 3-6 5-9 5-14z" fill="url(#bh-g)"/><rect x="2" y="46" width="40" height="22" fill="#f2e6c9"/><rect x="2" y="46" width="40" height="3" fill="#c8102e"/><text x="22" y="61" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="8" fill="#183526">FANØ</text></g>
+    <g transform="translate(256,74)"><rect x="0" y="12" width="48" height="8" rx="2" fill="#efe8da" stroke="#cfc6b3"/><rect x="0" y="6" width="48" height="8" rx="2" fill="#f4eee2" stroke="#cfc6b3"/><rect x="0" y="0" width="48" height="8" rx="2" fill="#c8102e" stroke="#fff"/></g>
+    <g fill="#c8102e" stroke="#fff" stroke-width="1.5"><rect x="330" y="46" width="22" height="30" rx="3" transform="rotate(28 341 61)"/><rect x="372" y="20" width="22" height="30" rx="3" transform="rotate(-36 383 35)"/><rect x="198" y="40" width="22" height="30" rx="3" transform="rotate(-22 209 55)"/><rect x="408" y="70" width="22" height="30" rx="3" transform="rotate(64 419 85)"/></g>
+    <g stroke="#bfe6ff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".55"><path d="M150 96q30 -6 60 -2"/><path d="M140 112q40 -4 76 2"/><path d="M156 128q26 -2 50 4"/></g>
+    <circle cx="128" cy="110" r="15" fill="rgba(191,230,255,.18)" stroke="#fff" stroke-width="2" opacity=".85"/><circle cx="123" cy="105" r="4" fill="#fff" opacity=".8"/>
+  </svg>
+      <div class="body">
+        <h2>Blast n' Cards</h2>
+        <p>En bunke kort på en flaske. Pust på skift ved at følge pusteboblen med fingeren. Mindst ét kort skal af, men puster du for hårdt, vælter bunken, og så drikker du.</p>
+        <div class="chips"><span class="chip">2 til 15 spillere</span><span class="chip">Så længe I gider</span><span class="chip">Drukspil</span></div>
+        <span class="play">Spil Blast n' Cards <span aria-hidden="true">›</span></span>
       </div>
     </a>
   </main>
