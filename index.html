@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07121d">
+<title>Julefrokost på Fanø</title>
+<script>
+/* old share links (index.html#ABCD) went to Juleslaget: send them on */
+(function(){ var h = location.hash.slice(1).toUpperCase(); if (/^[A-Z]{4}$/.test(h)) location.replace('juleslaget.html#' + h); })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a julefrokost party menu, warm and loud, picked in one tap
+   IDEA: the two Fanø games side by side like posters on the pub wall
+   PICTURE: each game's own night illustration on its card
+   COLOUR and TYPE: night blue, snow white, gold, Dannebrog red; Unbounded + Manrope
+   LAYOUT: one column on phones, two side by side on wide screens */
+:root{color-scheme:dark;--ink:#f3f1ea;--mut:#a9bccb;--gold:#f2c14e;--hit:#e8253f;--ice:#bfe6ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;min-height:100vh;min-height:100dvh;overflow-x:clip;background:radial-gradient(90% 55% at 15% -5%,rgba(63,167,255,.2),transparent 60%),radial-gradient(70% 50% at 95% 5%,rgba(232,37,63,.16),transparent 60%),#07121d;background-attachment:fixed}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.flake{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),110vh,0)}}
+.blink{animation:blink 1.4s ease-in-out infinite alternate}@keyframes blink{to{opacity:.25}}
+.sleigh{animation:fly 22s linear infinite}@keyframes fly{from{transform:translateX(-160px)}to{transform:translateX(720px)}}
+.rotor,.sails{transform-box:fill-box;transform-origin:center;animation:spin 6s linear infinite}.sails{animation-duration:16s}@keyframes spin{to{transform:rotate(360deg)}}
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(30px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+header{text-align:center;margin:6px 0 22px}
+.kicker{display:inline-block;font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+h1{font:800 clamp(32px,9vw,58px)/1.02 Unbounded,system-ui,sans-serif;letter-spacing:-.03em;margin:0 0 12px;text-wrap:balance;background:linear-gradient(180deg,#fff 40%,#ffd9a0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(242,193,78,.25))}
+.lead{color:var(--mut);margin:0 auto;max-width:34em;text-wrap:pretty}
+.games{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:760px){.games{grid-template-columns:1fr 1fr}}
+.game{position:relative;display:flex;flex-direction:column;text-decoration:none;color:inherit;border-radius:26px;overflow:hidden;background:rgba(18,40,60,.62);border:1px solid rgba(255,255,255,.1);box-shadow:0 22px 50px -24px rgba(0,0,0,.85);transition:transform .18s,box-shadow .25s,border-color .25s}
+.game:hover{transform:translateY(-3px);border-color:rgba(242,193,78,.45);box-shadow:0 28px 60px -24px rgba(0,0,0,.9),0 0 0 1px rgba(242,193,78,.25)}
+.game:active{transform:scale(.985)}
+.game:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.art{display:block;width:100%;height:auto}
+.badge{position:absolute;top:12px;right:12px;z-index:2;font:800 12px/1 Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#07121d;background:var(--gold);padding:7px 10px;border-radius:10px;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
+.body{display:flex;flex-direction:column;gap:10px;padding:16px 18px 18px;flex:1}
+.body h2{font:800 clamp(22px,5.4vw,28px)/1.1 Unbounded,sans-serif;margin:0;letter-spacing:-.02em}
+.body p{margin:0;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.chip{font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.play{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:16px;font:800 18px/1 Unbounded,sans-serif;color:#fff;background:linear-gradient(135deg,#ff4561,#d3122f);box-shadow:0 12px 28px -10px rgba(232,37,63,.85),inset 0 1px 0 rgba(255,255,255,.25)}
+.game.alt .play{background:linear-gradient(135deg,#3b8fe0,#1f5fa8);box-shadow:0 12px 28px -10px rgba(59,143,224,.8),inset 0 1px 0 rgba(255,255,255,.25)}
+.play span{font-size:22px}
+.how{margin:22px 0 0;padding:16px 18px;border-radius:20px;background:rgba(18,40,60,.5);border:1px solid rgba(255,255,255,.08)}
+.how h3{margin:0 0 8px;font:800 15px/1.3 Unbounded,sans-serif}
+.how ol{margin:0;padding-left:1.2em;color:var(--mut)}.how b{color:var(--ink)}
+footer{text-align:center;color:var(--mut);font-size:13px;margin-top:18px}
+@media(prefers-reduced-motion:reduce){#snow{display:none}.blink,.sleigh,.rotor,.sails,.game{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <span class="kicker">Julefrokost-udgaven</span>
+    <h1>Julefrokost på Fanø</h1>
+    <p class="lead">To spil til hele bordet, alle mod alle. Hver spiller bruger sin egen telefon. Ingen app og intet login.</p>
+  </header>
+  <main class="games">
+    <a class="game" href="sne.html">
+      <span class="badge">Nyt</span>
+        <svg class="art" viewBox="0 0 560 200" role="img" aria-label="Sneboldkamp på stranden ved Fanø Bad en julenat med Hjørnekroen fra Nordby og Vesterhavet i baggrunden">
+    <defs>
+      <linearGradient id="sb-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081427"/><stop offset="1" stop-color="#25496a"/></linearGradient>
+      <linearGradient id="sb-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c4660"/><stop offset="1" stop-color="#2b5f78"/></linearGradient>
+      <linearGradient id="sb-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef4f7"/><stop offset="1" stop-color="#c3d1da"/></linearGradient>
+      <radialGradient id="sb-moon"><stop offset="0" stop-color="#fff6d0" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></radialGradient>
+      <radialGradient id="sb-warm"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".45"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="560" height="200" fill="url(#sb-sky)"/>
+    <circle cx='30' cy='14' r='1' fill='#fff' class="blink" opacity='.8'/><circle cx='120' cy='22' r='0.8' fill='#fff'  opacity='.8'/><circle cx='160' cy='9' r='1.1' fill='#fff'  opacity='.8'/><circle cx='210' cy='30' r='0.7' fill='#fff' class="blink" opacity='.8'/><circle cx='260' cy='12' r='0.9' fill='#fff'  opacity='.8'/><circle cx='300' cy='26' r='0.8' fill='#fff'  opacity='.8'/><circle cx='345' cy='8' r='1' fill='#fff' class="blink" opacity='.8'/><circle cx='380' cy='20' r='0.7' fill='#fff'  opacity='.8'/><circle cx='440' cy='12' r='1' fill='#fff'  opacity='.8'/><circle cx='500' cy='24' r='0.9' fill='#fff' class="blink" opacity='.8'/><circle cx='535' cy='8' r='0.8' fill='#fff'  opacity='.8'/><circle cx='470' cy='38' r='0.6' fill='#fff'  opacity='.8'/><circle cx='90' cy='40' r='0.6' fill='#fff' class="blink" opacity='.8'/>
+    <circle cx="62" cy="34" r="34" fill="url(#sb-moon)"/><circle cx="62" cy="34" r="13" fill="#fdf3c4"/><circle cx="57" cy="31" r="2.4" fill="#efe2a8"/><circle cx="66" cy="38" r="1.6" fill="#efe2a8"/>
+    <rect y="70" width="560" height="44" fill="url(#sb-sea)"/>
+    <path d="M0 78 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0 q6.5 -2.2 13.0 0 t13.0 0" stroke="#bfe6ff" stroke-width="1" fill="none" opacity=".35"/>
+    <path d="M-10 88 q8.0 -2.6 16.0 0 t16.0 0 q8.0 -2.6 16.0 0 t16.0 0 q8.0 -2.6 16.0 0 t16.0 0 q8.0 -2.6 16.0 0 t16.0 0 q8.0 -2.6 16.0 0 t16.0 0 q8.0 -2.6 16.0 0 t16.0 0 q8.0 -2.6 16.0 0 t16.0 0 q8.0 -2.6 16.0 0 t16.0 0 q8.0 -2.6 16.0 0 t16.0 0 q8.0 -2.6 16.0 0 t16.0 0 q8.0 -2.6 16.0 0 t16.0 0 q8.0 -2.6 16.0 0 t16.0 0 q8.0 -2.6 16.0 0 t16.0 0 q8.0 -2.6 16.0 0 t16.0 0 q8.0 -2.6 16.0 0 t16.0 0 q8.0 -2.6 16.0 0 t16.0 0 q8.0 -2.6 16.0 0 t16.0 0 q8.0 -2.6 16.0 0 t16.0 0" stroke="#bfe6ff" stroke-width="1.2" fill="none" opacity=".45"/>
+    <path d="M-20 99 q10.0 -3 20.0 0 t20.0 0 q10.0 -3 20.0 0 t20.0 0 q10.0 -3 20.0 0 t20.0 0 q10.0 -3 20.0 0 t20.0 0 q10.0 -3 20.0 0 t20.0 0 q10.0 -3 20.0 0 t20.0 0 q10.0 -3 20.0 0 t20.0 0 q10.0 -3 20.0 0 t20.0 0 q10.0 -3 20.0 0 t20.0 0 q10.0 -3 20.0 0 t20.0 0 q10.0 -3 20.0 0 t20.0 0 q10.0 -3 20.0 0 t20.0 0 q10.0 -3 20.0 0 t20.0 0 q10.0 -3 20.0 0 t20.0 0 q10.0 -3 20.0 0 t20.0 0" stroke="#ffffff" stroke-width="1.6" fill="none" opacity=".6"/>
+    <path d="M0 108 Q60 101 130 106 T270 104 T420 108 T560 103 V200 H0Z" fill="#d9c89f"/>
+    <path d="M0 112 Q70 104 140 110 T290 108 T430 112 T560 107 V200 H0Z" fill="url(#sb-snow)"/>
+    <path d="M-10 140 Q40 110 92 126 Q140 140 175 158 Q195 168 205 182 Q120 176 -10 186Z" fill="#cbb98f"/>
+    <path d="M-10 140 Q40 110 92 126 Q140 140 175 158 Q140 146 92 131 Q40 117 -10 146Z" fill="#fff" opacity=".9"/>
+    <path d="M-10 178 Q90 168 205 182 Q260 190 300 200 H-10Z" fill="url(#sb-snow)"/>
+    <g stroke="#7d8f55" stroke-width="1.2" stroke-linecap="round"><path d="M20 128 l-2 -9M24 127 l1 -10M28 128 l4 -8M60 122 l-3 -8M64 121 l1 -9M68 122 l3 -8M110 131 l-2 -7M114 131 l2 -8"/></g>
+    <ellipse cx="480" cy="160" rx="120" ry="16" fill="url(#sb-warm)"/>
+    <g transform="translate(398,80) scale(1.12)">
+      <rect x="86" y="6" width="9" height="18" fill="#5a2a22"/><rect x="85" y="4" width="11" height="4" fill="#fff"/>
+      <g fill="#c9d6de" opacity=".6"><circle cx="91" cy="-2" r="3"><animate attributeName="cy" values="-1;-14" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="3s" repeatCount="indefinite"/></circle><circle cx="93" cy="-6" r="4"><animate attributeName="cy" values="-5;-20" dur="3s" begin="1.5s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0" dur="3s" begin="1.5s" repeatCount="indefinite"/></circle></g>
+      <rect x="12" y="28" width="96" height="44" fill="#a33a2c"/>
+      <g stroke="#8a2f23" stroke-width=".7" opacity=".6"><path d="M12 38H108M12 48H108M12 58H108M12 68H108"/></g>
+      <polygon points="3,31 60,4 117,31" fill="#2d2422"/>
+      <path d="M5 30.5 60 5 115 30.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>
+      <rect x="34" y="30" width="52" height="10" rx="1.5" fill="#183526" stroke="#f2c14e" stroke-width=".8"/>
+      <text x="60" y="37.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="6.6" fill="#f2c14e" letter-spacing=".3">HJØRNEKROEN</text>
+      <g fill="#ffcf6b" class="blink" style="animation-duration:3s"><rect x="18" y="44" width="18" height="17"/><rect x="84" y="44" width="18" height="17"/></g>
+      <g stroke="#6b2a1f" stroke-width="1.4"><path d="M27 44V61M18 52.5H36M93 44V61M84 52.5H102"/></g>
+      <rect x="52" y="46" width="16" height="26" fill="#3b2418"/><circle cx="60" cy="53" r="3.6" fill="none" stroke="#2f8a3e" stroke-width="2"/><circle cx="60" cy="50" r="1" fill="#e8253f"/><circle cx="65" cy="60" r="1" fill="#f2c14e"/>
+      <rect x="8" y="70" width="104" height="5" rx="2.5" fill="#fff"/>
+    </g>
+    <circle cx='400.0' cy='112.0' r='1.9' fill='#e8253f' /><circle cx='408.4' cy='108.1' r='1.9' fill='#f2c14e' class="blink"/><circle cx='416.8' cy='104.2' r='1.9' fill='#35c97c' /><circle cx='425.2' cy='100.3' r='1.9' fill='#4aa8ff' class="blink"/><circle cx='433.6' cy='96.4' r='1.9' fill='#e8253f' /><circle cx='442.0' cy='92.5' r='1.9' fill='#f2c14e' class="blink"/><circle cx='450.4' cy='88.6' r='1.9' fill='#35c97c' /><circle cx='458.8' cy='84.7' r='1.9' fill='#4aa8ff' class="blink"/><circle cx='467.2' cy='80.8' r='1.9' fill='#e8253f' /><circle cx='475.6' cy='84.7' r='1.9' fill='#f2c14e' class="blink"/><circle cx='484.0' cy='88.6' r='1.9' fill='#35c97c' /><circle cx='492.4' cy='92.5' r='1.9' fill='#4aa8ff' class="blink"/><circle cx='500.8' cy='96.4' r='1.9' fill='#e8253f' /><circle cx='509.2' cy='100.3' r='1.9' fill='#f2c14e' class="blink"/><circle cx='517.6' cy='104.2' r='1.9' fill='#35c97c' /><circle cx='526.0' cy='108.1' r='1.9' fill='#4aa8ff' class="blink"/><circle cx='534.4' cy='112.0' r='1.9' fill='#e8253f' />
+    <g transform="translate(330,168)"><circle cx="0" cy="-10" r="11" fill="#f4f8fa"/><circle cx="0" cy="-27" r="8" fill="#f4f8fa"/><circle cx="-2.5" cy="-29" r="1" fill="#2a1d14"/><circle cx="2.5" cy="-29" r="1" fill="#2a1d14"/><path d="M0 -27 l6 1.5 -6 1.5z" fill="#f28c28"/><rect x="-7" y="-21" width="14" height="3.4" rx="1.7" fill="#e8253f"/><rect x="-6" y="-41" width="12" height="7" fill="#1d2b3a"/><rect x="-9" y="-35" width="18" height="2.4" fill="#1d2b3a"/></g>
+    <g transform='translate(108,170) scale(1.0,1.0)'><ellipse cx='0' cy='1' rx='12' ry='2.6' fill='#9fb3c0' opacity='.5'/><rect x='-7' y='-16' width='5.5' height='16' rx='2.4' fill='#1d2b3a'/><rect x='1.5' y='-16' width='5.5' height='16' rx='2.4' fill='#1d2b3a'/><rect x='-10' y='-36' width='20' height='23' rx='7' fill='#4aa8ff'/><rect x='-9' y='-36.5' width='18' height='4.4' rx='2.2' fill='#f2c14e'/><path d='M-8 -32 L-14 -22' stroke='#4aa8ff' stroke-width='5' stroke-linecap='round'/><path d='M8 -32 L16 -47' stroke='#4aa8ff' stroke-width='5' stroke-linecap='round'/><circle cx='17' cy='-49' r='3.6' fill='#fff'/><circle cx='0' cy='-42.5' r='7' fill='#f3cfae'/><circle cx='2.6' cy='-43' r='.9' fill='#2a1d14'/><path d='M-7.5 -45 C-5 -55 4 -58 11.5 -53 C7.5 -52 6.5 -49 7 -45 Z' fill='#d9152f'/><rect x='-8.5' y='-47' width='17' height='4.2' rx='2.1' fill='#fff'/><circle cx='11.5' cy='-53' r='2.5' fill='#fff'/></g>
+    <g transform='translate(214,176) scale(1.0,1.0)'><ellipse cx='0' cy='1' rx='12' ry='2.6' fill='#9fb3c0' opacity='.5'/><rect x='-7' y='-16' width='5.5' height='16' rx='2.4' fill='#1d2b3a'/><rect x='1.5' y='-16' width='5.5' height='16' rx='2.4' fill='#1d2b3a'/><rect x='-10' y='-36' width='20' height='23' rx='7' fill='#35c97c'/><rect x='-9' y='-36.5' width='18' height='4.4' rx='2.2' fill='#f2c14e'/><path d='M-8 -32 L-14 -22' stroke='#35c97c' stroke-width='5' stroke-linecap='round'/><path d='M8 -32 L13 -21' stroke='#35c97c' stroke-width='5' stroke-linecap='round'/><circle cx='0' cy='-42.5' r='7' fill='#f3cfae'/><circle cx='2.6' cy='-43' r='.9' fill='#2a1d14'/><path d='M-7.5 -45 C-5 -55 4 -58 11.5 -53 C7.5 -52 6.5 -49 7 -45 Z' fill='#d9152f'/><rect x='-8.5' y='-47' width='17' height='4.2' rx='2.1' fill='#fff'/><circle cx='11.5' cy='-53' r='2.5' fill='#fff'/></g>
+    <g transform='translate(268,166) scale(-1.0,1.0)'><ellipse cx='0' cy='1' rx='12' ry='2.6' fill='#9fb3c0' opacity='.5'/><rect x='-7' y='-16' width='5.5' height='16' rx='2.4' fill='#1d2b3a'/><rect x='1.5' y='-16' width='5.5' height='16' rx='2.4' fill='#1d2b3a'/><rect x='-10' y='-36' width='20' height='23' rx='7' fill='#f5a83b'/><rect x='-9' y='-36.5' width='18' height='4.4' rx='2.2' fill='#f2c14e'/><path d='M-8 -32 L-14 -22' stroke='#f5a83b' stroke-width='5' stroke-linecap='round'/><path d='M8 -32 L16 -47' stroke='#f5a83b' stroke-width='5' stroke-linecap='round'/><circle cx='17' cy='-49' r='3.6' fill='#fff'/><circle cx='0' cy='-42.5' r='7' fill='#f3cfae'/><circle cx='2.6' cy='-43' r='.9' fill='#2a1d14'/><path d='M-7.5 -45 C-5 -55 4 -58 11.5 -53 C7.5 -52 6.5 -49 7 -45 Z' fill='#d9152f'/><rect x='-8.5' y='-47' width='17' height='4.2' rx='2.1' fill='#fff'/><circle cx='11.5' cy='-53' r='2.5' fill='#fff'/></g>
+    <circle r="3.6" fill="#fff"><animateMotion dur="2.4s" repeatCount="indefinite" path="M125 121 Q170 70 212 140"/><animate attributeName="opacity" values="1;1;0" keyTimes="0;.9;1" dur="2.4s" repeatCount="indefinite"/></circle>
+    <circle r="3.6" fill="#fff"><animateMotion dur="2.8s" begin="1.1s" repeatCount="indefinite" path="M251 117 Q180 50 117 132"/><animate attributeName="opacity" values="1;1;0" keyTimes="0;.9;1" dur="2.8s" begin="1.1s" repeatCount="indefinite"/></circle>
+    <circle r="3.4" fill="#f2c14e" opacity=".95"><animateMotion dur="3.4s" begin=".5s" repeatCount="indefinite" path="M268 116 Q370 40 440 130"/></circle>
+  </svg>
+
+      <div class="body">
+        <h2>Sneboldkrigen på Fanø</h2>
+        <p>Saml sne, søg ly på Hjørnekroen og kast løs på hinanden. Alle vælger i hemmelighed, og så flyver sneboldene. Sidste mand på stranden vinder.</p>
+        <div class="chips"><span class="chip">2 til 15 spillere</span><span class="chip">5 til 7 min</span><span class="chip">Drukspil med snapsebold</span></div>
+        <span class="play">Spil Sneboldkrigen <span aria-hidden="true">›</span></span>
+      </div>
+    </a>
+    <a class="game alt" href="juleslaget.html">
+        <svg class="art" viewBox="0 0 560 180" role="img" aria-label="Julenat over Grådyb: Nordby og Sønderho Mølle på Fanø, Fanøfærgen på vej over vandet, og Esbjerg med Vandtårnet, havnen og vindmøller i horisonten">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081427"/><stop offset="1" stop-color="#23496c"/></linearGradient>
+      <linearGradient id="seag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4a63"/><stop offset="1" stop-color="#0e2738"/></linearGradient>
+      <radialGradient id="glow"><stop offset="0" stop-color="#ffd36b" stop-opacity=".9"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="560" height="180" fill="url(#sky)"/>
+    <g fill="#fff"><circle class="blink" cx="40" cy="20" r="1.4"/><circle cx="120" cy="12" r="1"/><circle class="blink" cx="210" cy="30" r="1.3" style="animation-delay:.6s"/><circle cx="380" cy="14" r="1.1"/><circle class="blink" cx="350" cy="48" r="1" style="animation-delay:1.1s"/><circle cx="420" cy="22" r="1.2"/><circle class="blink" cx="530" cy="40" r="1.2" style="animation-delay:.3s"/><circle cx="260" cy="58" r="1"/><circle cx="90" cy="50" r="1"/></g>
+    <circle cx="300" cy="32" r="15" fill="#f4efd8"/><circle cx="306" cy="27" r="14" fill="#0d1d36"/>
+    <g class="sleigh" fill="#0a1424"><g transform="translate(0 52)"><path d="M0 10h26l4-8h4l-5 12H-2z"/><path d="M4 2h14v8H4z"/><path d="M34 8h18M56 8h18" stroke="#0a1424" stroke-width="1.5"/><ellipse cx="62" cy="8" rx="8" ry="3.5"/><ellipse cx="84" cy="8" rx="8" ry="3.5"/><path d="M58 11l-2 6M66 11l2 6M80 11l-2 6M88 11l2 6M69 6l4-6M91 6l4-6M71 2l4 1M93 2l4 1" stroke="#0a1424" stroke-width="1.5"/><circle cx="96" cy="6" r="1.8" fill="#e8253f"/></g></g>
+    <g stroke="#8ea5b8" stroke-width="1.1" fill="#8ea5b8">
+      <path d="M512 118V98M536 118V101M552 118V103"/>
+      <g class="rotor" transform="translate(512 98)"><path d="M-.5 0L0-9L.5 0ZM0 0L7.8 4.5L7.3 5.3ZM0 0L-7.8 4.5L-7.3 5.3Z"/></g>
+      <g class="rotor" transform="translate(536 101)" style="animation-duration:5s"><path d="M-.5 0L0-8L.5 0ZM0 0L7 4L6.5 4.8ZM0 0L-7 4L-6.5 4.8Z"/></g>
+      <g class="rotor" transform="translate(552 103)" style="animation-duration:4.5s"><path d="M-.4 0L0-7L.4 0ZM0 0L6 3.5L5.6 4.2ZM0 0L-6 3.5L-5.6 4.2Z"/></g>
+    </g>
+    <circle class="blink" cx="512" cy="98" r="1.4" fill="#e8253f" stroke="none"/><circle class="blink" cx="536" cy="101" r="1.3" fill="#e8253f" style="animation-delay:.5s"/><circle class="blink" cx="552" cy="103" r="1.2" fill="#e8253f" style="animation-delay:.9s"/>
+    <rect y="116" width="560" height="64" fill="url(#seag)"/>
+    <path d="M232 150q10-5 20 0t20 0M330 160q10-5 20 0t20 0M440 150q10-5 20 0t20 0M250 170q10-5 20 0t20 0" stroke="rgba(255,255,255,.22)" stroke-width="2" fill="none"/>
+    <g transform="translate(372 0)">
+      <path fill="#9fb0bd" d="M0 132 L16 114 H188 V180 H0Z"/>
+      <path fill="#e8eef3" d="M0 136 L18 120 H188 V180 H0Z"/>
+      <path fill="#7d8b97" d="M0 132h44v5H0z"/>
+      <g stroke="#f2c14e" stroke-width="2" fill="none"><path d="M26 132V96M18 98h22M36 98v8"/><path d="M50 128V100M44 102h18M58 102v7"/></g>
+      <circle class="blink" cx="26" cy="95" r="1.6" fill="#e8253f"/><circle class="blink" cx="50" cy="99" r="1.6" fill="#e8253f" style="animation-delay:.6s"/>
+      <g fill="#dfe5ea"><path d="M66 124h22v-12h-22zM118 124h26v-14h-26zM150 124h20v-10h-20z"/></g>
+      <g fill="#ffd36b"><rect x="70" y="116" width="3" height="3"/><rect x="78" y="116" width="3" height="3"/><rect x="122" y="114" width="3" height="3"/><rect x="132" y="114" width="3" height="3"/><rect x="154" y="117" width="3" height="3"/></g>
+      <g transform="translate(100 120)">
+        <circle cy="-40" r="26" fill="url(#glow)" opacity=".35"/>
+        <path fill="#a2432c" d="M-9 0V-50H9V0Z"/>
+        <path fill="#8e3824" d="M-11 -50H11V-62H-11Z"/>
+        <path fill="#8e3824" d="M-14 -56h5v-16h-5zM9 -56h5v-16h-5z"/>
+        <path fill="#3e4954" d="M-14.5 -72L-11.5 -80L-8.5 -72ZM8.5 -72L11.5 -80L14.5 -72ZM-8 -62L0 -82L8 -62Z"/>
+        <path fill="#ffffff" d="M-12.6 -77L-11.5 -80L-10.4 -77ZM10.4 -77L11.5 -80L12.6 -77ZM-2.6 -75.5L0 -82L2.6 -75.5Z"/>
+        <path d="M0 -82V-87" stroke="#3e4954" stroke-width="1"/>
+        <path fill="#5e2416" d="M-3 0V-7a3 3 0 0 1 6 0V0Z"/>
+        <g fill="#ffd36b"><rect x="-2" y="-24" width="4" height="6" rx="2"/><rect x="-2" y="-40" width="4" height="6" rx="2"/><rect x="-6" y="-58" width="3" height="4"/><rect x="3" y="-58" width="3" height="4"/></g>
+        <path d="M-9 -30H9M-9 -46H9" stroke="#7a2e1d" stroke-width=".8"/>
+      </g>
+      <text x="104" y="172" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="9" fill="#0b1a2a" fill-opacity=".55" letter-spacing="2">ESBJERG</text>
+    </g>
+    <g transform="translate(300 124)">
+      <path d="M-58 14h116" stroke="rgba(255,211,107,.25)" stroke-width="6"/>
+      <path fill="#12306a" d="M-56 4H56L50 14H-50Z"/>
+      <path fill="#2fb36a" d="M-54 6.5H54V8.5H-54Z"/>
+      <path fill="#f2f4f6" d="M-50 -3H50V4H-50Z"/>
+      <path fill="#f2f4f6" d="M-27 -12H27V-3H-27Z"/>
+      <path fill="#f2f4f6" d="M-9 -19H9V-12H-9Z"/>
+      <path fill="#1d2f44" d="M-7 -17H7V-14.5H-7Z"/>
+      <g fill="#ffd36b"><rect x="-23" y="-9" width="5" height="3"/><rect x="-14" y="-9" width="5" height="3"/><rect x="-5" y="-9" width="5" height="3"/><rect x="4" y="-9" width="5" height="3"/><rect x="13" y="-9" width="5" height="3"/></g>
+      <path d="M0 -19V-27" stroke="#d9dde3" stroke-width="1"/>
+      <circle class="blink" cx="0" cy="-28" r="1.6" fill="#ffffff"/><circle cx="-50" cy="0" r="1.6" fill="#e8253f"/><circle cx="50" cy="0" r="1.6" fill="#2fdc6a"/>
+      <path fill="#e8253f" d="M-36 9l2 2-2 2-2-2z"/><path fill="#f2c14e" d="M-30 9l2 2-2 2-2-2z"/><path fill="#59b8ff" d="M30 9l2 2-2 2-2-2z"/>
+    </g>
+    <path fill="#b9c8d4" d="M0 120C40 104 90 100 140 106S200 112 222 124V180H0Z"/>
+    <path fill="#eef3f7" d="M0 128C60 116 120 116 170 122S208 128 226 134V180H0Z"/>
+    <path fill="#5a4a38" d="M214 132h22v3h-22z"/>
+    <g transform="translate(14 96)">
+      <circle cx="16" cy="20" r="20" fill="url(#glow)" opacity=".45"/><circle cx="58" cy="26" r="18" fill="url(#glow)" opacity=".4"/>
+      <path fill="#f4f1ea" d="M0 16h36v14H0zM44 22h30v12H44z"/>
+      <path fill="#6f5c3e" d="M-4 18L8 4H28L40 18ZM40 24L50 13H68L78 24Z"/>
+      <path fill="#ffffff" d="M-4 18L8 4H28L40 18L34 18Q26 12 18 15Q10 11 2 17ZM40 24L50 13H68L78 24L72 24Q64 19 58 22Q50 18 44 23Z"/>
+      <path fill="#3a3a36" d="M22 4h3v-5h-3zM60 13h3v-4h-3z"/>
+      <g fill="#ffd36b"><rect x="5" y="20" width="6" height="5"/><rect x="25" y="20" width="6" height="5"/><rect x="48" y="26" width="5" height="4"/><rect x="64" y="26" width="5" height="4"/></g>
+      <path fill="#b3202c" d="M15 21h6v9h-6z"/><circle cx="18" cy="19" r="2.5" fill="none" stroke="#2f8a55" stroke-width="1.5"/>
+      <g><circle class="blink" cx="0" cy="17" r="1.6" fill="#e8253f"/><circle class="blink" cx="9" cy="17" r="1.6" fill="#f2c14e" style="animation-delay:.3s"/><circle class="blink" cx="18" cy="17" r="1.6" fill="#2fdc6a" style="animation-delay:.6s"/><circle class="blink" cx="27" cy="17" r="1.6" fill="#59b8ff" style="animation-delay:.9s"/><circle class="blink" cx="36" cy="17" r="1.6" fill="#e8253f" style="animation-delay:1.2s"/></g>
+    </g>
+    <g transform="translate(110 84)"><path fill="#1f6b42" d="M12 0L24 18H0Z M12 8L27 30H-3Z M12 18L30 42H-6Z"/><path fill="#5a3a22" d="M9.5 42h5v6h-5z"/><path fill="#f2c14e" d="M12 -6l1.7 4.2h4.3l-3.4 2.6 1.4 4.2-4-2.6-4 2.6 1.4-4.2-3.4-2.6h4.3z"/><circle class="blink" cx="7" cy="25" r="1.8" fill="#e8253f"/><circle class="blink" cx="17" cy="34" r="1.8" fill="#f2c14e" style="animation-delay:.5s"/><circle class="blink" cx="4" cy="37" r="1.8" fill="#59b8ff" style="animation-delay:.9s"/><circle class="blink" cx="15" cy="17" r="1.8" fill="#2fdc6a" style="animation-delay:.2s"/></g>
+    <g transform="translate(176 126)">
+      <path fill="#eef1f3" d="M-13 0L-11 -26H11L13 0Z"/>
+      <path fill="#3a2a20" d="M-2.5 0V-8H2.5V0Z"/><rect x="-2" y="-19" width="4" height="4" fill="#ffd36b"/>
+      <path fill="#2f2f33" d="M-16 -26H16V-29H-16Z"/>
+      <path d="M-15 -29V-33H15V-29M-10 -29V-33M-5 -29V-33M0 -29V-33M5 -29V-33M10 -29V-33" stroke="#2f2f33" stroke-width=".8" fill="none"/>
+      <path fill="#26262b" d="M-10 -29L-7 -52H7L10 -29Z"/>
+      <path d="M-8.5 -36H8.5M-8 -44H8" stroke="#3a3a40" stroke-width=".7"/>
+      <rect x="-1.5" y="-42" width="3" height="3" fill="#ffd36b"/>
+      <path fill="#1b1b20" d="M-7.5 -52C-9.5 -58 -4 -63 0 -67C4 -63 9.5 -58 7.5 -52Z"/>
+      <path fill="#ffffff" d="M-5 -60C-3 -63 -1 -65 0 -67C1.5 -65 4 -62 5.5 -59C3 -61 -2 -61 -5 -60Z"/>
+      <g class="sails" transform="translate(0 -56)">
+        <g fill="#d9dde3" fill-opacity=".92"><path d="M1 -2L30 -10V-4L1 2Z"/><path d="M-2 1L-31 9V3L-2 -1Z"/><path d="M2 1L10 30H4L-2 2Z"/><path d="M-2 -1L-10 -30H-4L2 -2Z"/></g>
+        <g stroke="#8a96a0" stroke-width=".6"><path d="M1 0L30 -7M-1 0L-31 6M0 1L7 30M0 -1L-7 -30"/></g>
+        <circle r="2.2" fill="#1b1b20"/>
+      </g>
+      <text x="0" y="22" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="8" fill="#0b1a2a" fill-opacity=".5" letter-spacing="1">SØNDERHO MØLLE</text>
+    </g>
+    <text x="40" y="168" font-family="Barlow,sans-serif" font-weight="700" font-size="9" fill="#0b1a2a" fill-opacity=".55" letter-spacing="2">NORDBY · FANØ</text>
+  </svg>
+
+      <div class="body">
+        <h2>Juleslaget ved Fanø</h2>
+        <p>Sænke slagskibe i Grådyb mellem Esbjerg og Fanø. Alle skyder på samme tid, og den sidste flåde på vandet vinder.</p>
+        <div class="chips"><span class="chip">2 til 15 spillere</span><span class="chip">5 til 10 min</span><span class="chip">Drukspil</span></div>
+        <span class="play">Spil Juleslaget <span aria-hidden="true">›</span></span>
+      </div>
+    </a>
+  </main>
+  <section class="how" aria-labelledby="howh">
+    <h3 id="howh">Sådan kommer I i gang</h3>
+    <ol>
+      <li><b>Én opretter spillet</b> og holder sin telefon tændt.</li>
+      <li><b>De andre scanner QR-koden</b> eller trykker på linket i gruppechatten. Så lander de direkte i spillet.</li>
+      <li><b>Værten trykker start</b>, og så er det alle mod alle.</li>
+    </ol>
+  </section>
+  <footer>Glædelig jul og god fornøjelse ved bordet.</footer>
+</div>
+<script>
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches){ const sn = document.getElementById('snow'); for (let i = 0; i < 36; i++){ const f = document.createElement('span'), s = 2 + Math.random() * 4; f.className = 'flake'; f.style.cssText = 'left:' + (Math.random() * 100) + '%;width:' + s + 'px;height:' + s + 'px;--dx:' + (Math.random() * 60 - 30) + 'px;animation-duration:' + (8 + Math.random() * 10) + 's;animation-delay:' + (-Math.random() * 18) + 's;opacity:' + (.35 + Math.random() * .5); sn.appendChild(f); } }
+</script>
+</body>
+</html>
