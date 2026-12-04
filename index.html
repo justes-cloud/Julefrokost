@@ -53,6 +53,27 @@ h1{font:800 clamp(32px,9vw,58px)/1.02 Unbounded,system-ui,sans-serif;letter-spac
 .how h3{margin:0 0 8px;font:800 15px/1.3 Unbounded,sans-serif}
 .how ol{margin:0;padding-left:1.2em;color:var(--mut)}.how b{color:var(--ink)}
 footer{text-align:center;color:var(--mut);font-size:13px;margin-top:18px}
+
+.net{margin:22px 0 0;padding:16px 18px;border-radius:20px;background:rgba(18,40,60,.5);border:1px solid rgba(255,255,255,.08)}
+.net h3{margin:0 0 6px;font:800 15px/1.3 Unbounded,sans-serif}
+.net p{margin:0 0 12px;color:var(--mut)}
+.nbtns{display:flex;flex-wrap:wrap;gap:10px}
+.nb{min-height:48px;padding:10px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:var(--ink);font:800 15px/1.2 Manrope,sans-serif;cursor:pointer;flex:1 1 200px}
+.nb.pri{background:linear-gradient(135deg,#3b8fe0,#1f5fa8);border:0}
+.nb:disabled{opacity:.5;cursor:default}
+.checks{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.checks li{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(4,12,20,.45)}
+.checks .ic{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:rgba(255,255,255,.1)}
+.checks .ok .ic{background:#35c97c;color:#07121d}.checks .bad .ic{background:#e8253f;color:#fff}.checks .warnc .ic{background:#f2c14e;color:#07121d}
+.checks .run .ic{animation:pulse .8s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.3}}
+.checks b{display:block}.checks span{color:var(--mut);font-size:14px}
+.verdict{margin:12px 0 0;padding:12px 14px;border-radius:14px;font-weight:700}
+.verdict.ok{background:rgba(53,201,124,.15);border:1px solid rgba(53,201,124,.5)}.verdict.bad{background:rgba(232,37,63,.15);border:1px solid rgba(232,37,63,.5)}.verdict.warnc{background:rgba(242,193,78,.12);border:1px solid rgba(242,193,78,.5)}
+.pair{margin:14px 0 0;text-align:center}
+.pair #tqr{display:grid;place-items:center;background:#fff;border-radius:12px;padding:10px;width:max-content;margin:10px auto}
+.pair .code{font:800 30px/1 Unbounded,sans-serif;letter-spacing:.12em}
+.pair .ping{font:800 40px/1 Unbounded,sans-serif;color:#35c97c;margin:8px 0 4px}
+.pair .lnk{word-break:break-all;font-size:14px;color:var(--mut)}
 @media(prefers-reduced-motion:reduce){#snow{display:none}.blink,.sleigh,.rotor,.sails,.game{animation:none;transition:none}}
 </style>
 </head>
@@ -243,6 +264,12 @@ footer{text-align:center;color:var(--mut);font-size:13px;margin-top:18px}
       </div>
     </a>
   </main>
+  <section class="net" id="net" aria-labelledby="neth">
+    <h3 id="neth">Tjek forbindelsen inden julefrokosten</h3>
+    <p>Spillene forbinder telefonerne direkte med hinanden. Her kan I se, om det virker på jeres telefoner og net, før I sidder ved bordet.</p>
+    <div class="nbtns"><button class="nb pri" id="chkBtn" type="button">Tjek min telefon</button><button class="nb" id="pairBtn" type="button">Test med en kammerat</button></div>
+    <div id="netOut" aria-live="polite"></div>
+  </section>
   <section class="how" aria-labelledby="howh">
     <h3 id="howh">Sådan kommer I i gang</h3>
     <ol>
@@ -255,6 +282,89 @@ footer{text-align:center;color:var(--mut);font-size:13px;margin-top:18px}
 </div>
 <script>
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches){ const sn = document.getElementById('snow'); for (let i = 0; i < 36; i++){ const f = document.createElement('span'), s = 2 + Math.random() * 4; f.className = 'flake'; f.style.cssText = 'left:' + (Math.random() * 100) + '%;width:' + s + 'px;height:' + s + 'px;--dx:' + (Math.random() * 60 - 30) + 'px;animation-duration:' + (8 + Math.random() * 10) + 's;animation-delay:' + (-Math.random() * 18) + 's;opacity:' + (.35 + Math.random() * .5); sn.appendChild(f); } }
+</script>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script>
+(function(){
+  const $ = id => document.getElementById(id), out = $('netOut');
+  const TURN = { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' };
+  const row = (id, title, txt, cls) => '<li id="' + id + '" class="' + cls + '"><span class="ic">' + (cls === 'ok' ? '✓' : cls === 'bad' ? '✕' : cls === 'warnc' ? '!' : '…') + '</span><div><b>' + title + '</b><span>' + txt + '</span></div></li>';
+  function set(id, title, txt, cls){ const el = $(id); if (el) el.outerHTML = row(id, title, txt, cls); }
+  function waitPeer(){ return new Promise(res => { const t0 = Date.now(); (function w(){ if (window.Peer) res(true); else if (Date.now() - t0 > 8000) res(false); else setTimeout(w, 100); })(); }); }
+  function gather(servers, policy, want){
+    return new Promise(res => {
+      let pc, done = false, found = false;
+      const fin = v => { if (done) return; done = true; try { pc.close(); } catch (e) {} res(v); };
+      try { pc = new RTCPeerConnection({ iceServers: servers, iceTransportPolicy: policy || 'all' }); } catch (e) { return res(false); }
+      pc.createDataChannel('t');
+      pc.onicecandidate = e => { if (!e.candidate) return fin(found); if ((' ' + e.candidate.candidate + ' ').indexOf(' typ ' + want + ' ') >= 0){ found = true; fin(true); } };
+      pc.createOffer().then(o => pc.setLocalDescription(o)).catch(() => fin(false));
+      setTimeout(() => fin(found), 7000);
+    });
+  }
+  async function check(){
+    const btn = $('chkBtn'); btn.disabled = true;
+    out.innerHTML = '<ul class="checks">' + row('c1', 'Spilserveren', 'Tjekker...', 'run') + row('c2', 'Direkte forbindelse', 'Tjekker...', 'run') + row('c3', 'Reserveforbindelse', 'Tjekker...', 'run') + '</ul><div id="verd"></div>';
+    let s1 = false;
+    if (await waitPeer()){
+      s1 = await new Promise(res => { let p; try { p = new Peer(); } catch (e) { return res(false); } const t = setTimeout(() => { try { p.destroy(); } catch (e) {} res(false); }, 9000); p.on('open', () => { clearTimeout(t); setTimeout(() => { try { p.destroy(); } catch (e) {} }, 200); res(true); }); p.on('error', () => { clearTimeout(t); try { p.destroy(); } catch (e) {} res(false); }); });
+    }
+    set('c1', 'Spilserveren', s1 ? 'Telefonen kan finde de andre spillere' : 'Kan ikke nå spilserveren. Tjek at telefonen er på nettet', s1 ? 'ok' : 'bad');
+    const s2 = await gather([{ urls: 'stun:stun.l.google.com:19302' }], 'all', 'srflx');
+    set('c2', 'Direkte forbindelse', s2 ? 'Telefonen kan forbinde direkte til de andre' : 'Nettet her blokerer direkte forbindelser', s2 ? 'ok' : 'warnc');
+    const s3 = await gather([TURN], 'relay', 'relay');
+    set('c3', 'Reserveforbindelse', s3 ? 'Virker, hvis den direkte vej er lukket, fx på mobildata' : 'Reservevejen svarer ikke lige nu', s3 ? 'ok' : 'warnc');
+    let v;
+    if (!s1) v = ['bad', 'Telefonen kan ikke komme på spilserveren. Tjek internettet, og prøv igen.'];
+    else if (s2 && s3) v = ['ok', 'Din telefon er klar til julefrokosten.'];
+    else if (s3 || s2) v = ['warnc', 'Det virker sandsynligvis. Hvis nogen ikke kan komme ind, så sæt alle telefoner på samme wifi.'];
+    else v = ['bad', 'Forbindelser er blokeret på dette net. Prøv et andet wifi eller mobildata.'];
+    $('verd').innerHTML = '<div class="verdict ' + v[0] + '">' + v[1] + '</div><p style="margin:10px 0 0;font-size:14px">Den sikreste test er at prøve med en kammerat.</p>';
+    btn.disabled = false;
+  }
+  let tp = null, tc = null, pingT = 0;
+  const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  function showConnected(c, who){
+    tc = c; clearInterval(pingT);
+    out.innerHTML = '<div class="pair"><div class="verdict ok">Forbundet med ' + who + '. I kan spille sammen.</div><div class="ping" id="ping">...</div><div class="lnk">svartid mellem jeres telefoner</div></div>';
+    c.on('data', m => { if (!m) return; if (m.t === 'ping') c.send({ t: 'pong', at: m.at }); else if (m.t === 'pong'){ const el = $('ping'); if (el) el.textContent = (Date.now() - m.at) + ' ms'; } });
+    c.on('close', () => { clearInterval(pingT); out.innerHTML = '<div class="verdict warnc">Forbindelsen blev afbrudt. Det er normalt, hvis den anden lukkede siden.</div>'; });
+    pingT = setInterval(() => { try { c.open && c.send({ t: 'ping', at: Date.now() }); } catch (e) {} }, 1000);
+  }
+  async function pair(){
+    if (!(await waitPeer())){ out.innerHTML = '<div class="verdict bad">Kunne ikke hente netværksdelen. Tjek internettet.</div>'; return; }
+    const code = Array.from({ length: 4 }, () => ABC[Math.random() * ABC.length | 0]).join('');
+    const link = location.href.split('#')[0] + '#test-' + code;
+    out.innerHTML = '<div class="pair"><p>Bed din kammerat scanne koden eller åbne linket. I behøver ikke at være på samme net.</p><div id="tqr"></div><div class="code">' + code + '</div><p class="lnk">' + link + '</p><p id="pst">Venter på din kammerat...</p></div>';
+    if (window.QRCode){ try { new QRCode($('tqr'), { text: link, width: 160, height: 160 }); } catch (e) {} }
+    try { tp && tp.destroy(); } catch (e) {}
+    tp = new Peer('fanotest-' + code.toLowerCase());
+    tp.on('connection', c => c.on('open', () => showConnected(c, 'din kammerat')));
+    tp.on('error', () => { const el = $('pst'); if (el) el.textContent = 'Kunne ikke nå spilserveren. Prøv igen.'; });
+    const t = setTimeout(() => { const el = $('pst'); if (el && !tc) el.textContent = 'Stadig ingen forbindelse. Hvis din kammerat har åbnet linket, så prøv begge på samme wifi.'; }, 30000);
+  }
+  async function joinTest(code){
+    document.getElementById('net').scrollIntoView();
+    out.innerHTML = '<div class="pair"><p>Forbinder til test ' + code + '...</p></div>';
+    if (!(await waitPeer())){ out.innerHTML = '<div class="verdict bad">Kunne ikke hente netværksdelen. Tjek internettet.</div>'; return; }
+    let tries = 0;
+    const p = new Peer();
+    const go = () => {
+      tries++;
+      const c = p.connect('fanotest-' + code.toLowerCase(), { reliable: true, serialization: 'json' });
+      c.on('open', () => showConnected(c, 'din kammerat'));
+      setTimeout(() => { if (!c.open && !tc){ try { c.close(); } catch (e) {} if (tries < 4) go(); else out.innerHTML = '<div class="verdict bad">Telefonerne fandt hinanden, men kunne ikke forbinde. Prøv begge på samme wifi.</div>'; } }, 9000);
+    };
+    p.on('open', go);
+    p.on('error', e => { if (e.type === 'peer-unavailable'){ out.innerHTML = '<div class="verdict warnc">Fandt ikke testen ' + code + '. Bed din kammerat trykke "Test med en kammerat" igen og sende et nyt link.</div>'; } });
+  }
+  $('chkBtn').addEventListener('click', check);
+  $('pairBtn').addEventListener('click', pair);
+  const m = location.hash.match(/^#test-([A-Za-z]{4})$/);
+  if (m) window.addEventListener('load', () => joinTest(m[1].toUpperCase()));
+})();
 </script>
 </body>
 </html>

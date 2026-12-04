@@ -149,6 +149,18 @@ body.inplay #app{flex:1;display:flex;flex-direction:column;min-height:0}
 body.shake .wrap{animation:shake .55s}
 @keyframes shake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(5px,-2px)}30%,50%,70%{transform:translate(-9px,4px)}40%,60%{transform:translate(9px,-4px)}}
 @media(prefers-reduced-motion:reduce){#snow{display:none}.bub::after,.blink,.bub.idle,.pad .hint.go,.float,.toast,#ov.play .ob,#ov.play .os,body.shake .wrap{animation:none}}
+
+.reveal{position:fixed;z-index:21;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;transition:opacity .45s,transform .45s}
+.reveal.out{opacity:0;transform:translateX(-50%) translateY(-14px)}
+.reveal .face{position:relative;width:var(--w);aspect-ratio:63/88;border-radius:9px;background:linear-gradient(160deg,#ffffff,#f1ece0);border:2px solid #fff;box-shadow:0 14px 30px -8px rgba(0,0,0,.8),0 0 30px rgba(255,190,90,.35);color:#1b2330;display:grid;place-items:center;animation:flipin .55s cubic-bezier(.2,1.4,.4,1)}
+.reveal .face.red{color:#c8102e}
+.reveal .face b{position:absolute;left:8%;top:5%;font:800 calc(var(--w) * .2)/1 Unbounded,sans-serif}
+.reveal .face i{position:absolute;right:8%;bottom:5%;font:800 calc(var(--w) * .2)/1 Unbounded,sans-serif;font-style:normal;transform:rotate(180deg)}
+.reveal .face span{font-size:calc(var(--w) * .55);line-height:1}
+.reveal .rtxt{text-align:center;padding:10px 16px;border-radius:16px;background:rgba(9,22,35,.94);border:2px solid var(--gold);box-shadow:0 0 30px -6px rgba(242,193,78,.7);max-width:min(88vw,360px);animation:rise .4s .25s both}
+.reveal .rtxt b{display:block;font:800 clamp(16px,4.6vw,22px)/1.15 Unbounded,sans-serif;color:var(--gold)}
+.reveal .rtxt span{display:block;font-weight:700;font-size:14px;margin-top:4px}
+@keyframes flipin{from{transform:perspective(500px) rotateY(90deg) scale(.6)}to{transform:none}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -200,7 +212,7 @@ const hue = s => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charC
 const avatar = p => '<span class="av" style="--c:' + hue(p.id) + '" aria-hidden="true">' + esc(String(p.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span>';
 const RING = '<span class="ring" id="ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="rt" cx="18" cy="18" r="15.5"/><circle class="rf" id="ringf" cx="18" cy="18" r="15.5"/></svg><span class="timer" id="timer"></span></span>';
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', PFX = 'blastfano-', MAX = 15;
-const DECK = 52, TURN_SECS = 30, MINP = 0.1, RATE = 0.27, REV_BLOW = 2600, REV_TOPPLE = 4600, REV_SKIP = 1200;
+const DECK = 52, TURN_SECS = 30, MINP = 0.1, RATE = 0.27, REV_BLOW = 3400, REV_TOPPLE = 4600, REV_SKIP = 1200;
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let pid = store.get('ss-pid');
@@ -346,7 +358,9 @@ function hostRecv(c, msg){
     resolveBlow(p, pw, gust);
   }
 }
+function newShuffle(){ const a = Array.from({ length: DECK }, (_, i) => i); for (let i = a.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } HS.cards = a; }
 function resolveBlow(p, pw, gust){
+  if (!Array.isArray(HS.cards) || HS.cards.length !== HS.deck) newShuffle(), HS.cards.length = HS.deck;
   const D = HS.deck, T = HS.T;
   p.blows++; if (gust) p.coughs++;
   let kind, n = 0;
@@ -356,8 +370,8 @@ function resolveBlow(p, pw, gust){
     n = Math.max(1, Math.round(Math.pow(x, 1.7) * k * (.8 + Math.random() * .4)));
     kind = n >= D ? 'topple' : 'blow';
   }
-  if (kind === 'topple'){ p.topples++; HS.ev = { seq: ++HS.seq, kind, by: p.id, n: D, p: pw, gust, before: D, bunke: HS.bunke, last: pw < T }; HS.deck = DECK; HS.bunke++; }
-  else { p.cards += n; HS.ev = { seq: ++HS.seq, kind, by: p.id, n, p: pw, gust, before: D, bunke: HS.bunke }; HS.deck = D - n; }
+  if (kind === 'topple'){ p.topples++; HS.ev = { seq: ++HS.seq, kind, by: p.id, n: D, p: pw, gust, before: D, bunke: HS.bunke, last: pw < T }; HS.deck = DECK; HS.bunke++; newShuffle(); }
+  else { p.cards += n; const taken = HS.cards.splice(0, n); HS.ev = { seq: ++HS.seq, kind, by: p.id, n, p: pw, gust, before: D, bunke: HS.bunke, card: taken[taken.length - 1] }; HS.deck = D - n; }
   nextTurn(p.id, kind === 'topple' ? REV_TOPPLE : REV_BLOW);
   broadcast();
 }
@@ -375,7 +389,7 @@ function hostStartGame(){
   HS.order = HS.order.filter(id => hp(id));
   if (HS.players.length < 2) return;
   HS.players.forEach(p => Object.assign(p, { topples: 0, cards: 0, blows: 0, coughs: 0 }));
-  Object.assign(HS, { phase: 'play', deck: DECK, bunke: 1, ev: null });
+  Object.assign(HS, { phase: 'play', deck: DECK, bunke: 1, ev: null }); newShuffle();
   nextTurn(HS.order[HS.order.length - 1], 600);
   broadcast();
 }
@@ -529,7 +543,8 @@ function playEv(ev, m){
   if (ev.kind === 'blow'){
     const shown = Math.min(ev.n, 24);
     for (let i = 0; i < shown; i++) setTimeout(() => { flyCard(1); sfx('flutter'); }, 120 + i * Math.max(40, 500 / shown));
-    setTimeout(() => { animDeck = null; render(); const st2 = stageBox(); if (st2) floatTxt(st2.left + st2.width / 2, st2.top + st2.height * .32, ev.n === 1 ? '1 kort' : ev.n + ' kort', ev.n <= 2 ? 'good' : 'gold'); }, 700);
+    if (typeof ev.card === 'number') setTimeout(() => revealCard(ev, m), 750);
+    setTimeout(() => { animDeck = null; render(); const st2 = stageBox(); if (st2) floatTxt(st2.left + st2.width / 2, st2.top + st2.height * .78, ev.n === 1 ? '1 kort' : ev.n + ' kort', ev.n <= 2 ? 'good' : 'gold'); }, 700);
   } else {
     topple();
     setTimeout(() => { animDeck = null; render(); }, 1500);
@@ -538,6 +553,30 @@ function playEv(ev, m){
     const list = [{ kind: 'drink', ms: 2700, big: me ? 'DU VÆLTEDE BUNKEN!' : nm(ev.by).toUpperCase() + ' VÆLTEDE BUNKEN!', sub: why + ' ' + (m.drunk ? (me ? 'Drik!' : nm(ev.by) + ' drikker!') : 'Et minuspoint.') + ' Ny bunke på flasken.' }];
     setTimeout(() => playEvents(list), 1000);
   }
+}
+const RANKS = ['E', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'B', 'D', 'K'], SUITS = ['♥', '♦', '♣', '♠'];
+function cardRule(ev, m){
+  const r = ev.card % 13, who = nm(ev.by), me = ev.by === pid;
+  const nextId = m.turn && m.turn.id, next = nextId === pid ? 'Du' : nm(nextId);
+  if (!m.drunk) return null;
+  if (r === 0) return { t: 'ES: ALLE DRIKKER', s: 'Skål, alle tager en tår' };
+  if (r === 12) return { t: 'KONGE: GIV 2 TÅRE', s: (me ? 'Du giver' : who + ' giver') + ' 2 tåre til hvem som helst' };
+  if (r === 11) return { t: 'DAME: DRIKKEMAKKER', s: (me ? 'Du vælger' : who + ' vælger') + ' en makker, der drikker med resten af bunken' };
+  if (r === 10) return { t: 'KNÆGT: DRIK SELV', s: (me ? 'Du drikker' : who + ' drikker') + ' en tår' };
+  if (r === 9) return { t: 'TI: NÆSTE DRIKKER', s: next + (next === 'Du' ? ' drikker' : ' drikker') + ' en tår' };
+  return null;
+}
+function revealCard(ev, m){
+  const st = stageBox(); if (!st) return;
+  const r = ev.card % 13, su = ev.card / 13 | 0, red = su < 2, rule = cardRule(ev, m);
+  const w = Math.min(120, st.width * .3);
+  const el = document.createElement('div'); el.className = 'reveal' + (rule ? ' rule' : '');
+  el.style.left = (st.left + st.width / 2) + 'px'; el.style.top = (st.top + st.height * .1) + 'px'; el.style.setProperty('--w', w + 'px');
+  el.innerHTML = '<div class="face' + (red ? ' red' : '') + '"><b>' + RANKS[r] + '</b><span>' + SUITS[su] + '</span><i>' + RANKS[r] + '</i></div>' + (rule ? '<div class="rtxt"><b>' + esc(rule.t) + '</b><span>' + esc(rule.s) + '</span></div>' : '');
+  document.body.appendChild(el);
+  if (rule){ sfx('clink'); if (r === 0) bubbles(); buzz(50); }
+  setTimeout(() => el.classList.add('out'), rule ? 3000 : 1800);
+  setTimeout(() => el.remove(), rule ? 3500 : 2300);
 }
 function flyCard(){
   const top = deckTop(); if (!top) return;
@@ -635,6 +674,7 @@ const rulesCard = () => '<div class="card"><label>Sådan spiller I</label><ul cl
   '<li>Mindst ét kort skal af, før turen går videre.</li>' +
   '<li><b>Puster du for hårdt, vælter hele bunken af flasken</b>, og så skal du drikke. Måleren viser, hvor faren ligger, men ikke helt præcist. Puster du det sidste kort af, er bunken også væk.</li>' +
   '<li>Så lægges kortene op igen, og I fortsætter, så længe I gider.</li>' +
+  '<li><b>Kortregler med drukspil:</b> det sidste kort, du puster af, vendes. Es: alle drikker. Konge: giv 2 tåre væk. Dame: vælg en drikkemakker resten af bunken. Knægt: drik selv. 10: den næste drikker.</li>' +
   '<li>Du har ' + TURN_SECS + ' sekunder til din tur.</li></ul></div>';
 const BOTTLE = '<svg viewBox="0 0 60 170" aria-hidden="true"><defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#2c1406"/><stop offset=".35" stop-color="#6b3410"/><stop offset=".55" stop-color="#8a4a18"/><stop offset="1" stop-color="#2c1406"/></linearGradient></defs>' +
   '<path d="M23 2h14v8c0 6 2 10 6 18 6 10 11 18 11 30v100c0 6-4 10-10 10H16c-6 0-10-4-10-10V58c0-12 5-20 11-30 4-8 6-12 6-18z" fill="url(#gl)"/>' +
