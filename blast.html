@@ -250,6 +250,7 @@ body.shake .wrap{animation:shake .55s}
 <div id="ov" hidden><div><div class="ob" id="ovBig"></div><div class="os" id="ovSub"></div><div class="ot">Tryk for at springe over</div></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
@@ -529,7 +530,7 @@ function demoStart(count){
 /* ---------- networking ---------- */
 let demo = false, peer = null, conn = null, isHost = false, code = '', retryT = null, denied = false;
 function hostStart(resume){
-  isHost = true; mode = 'game'; status = 'Opretter spil...'; keepCode = !!resume;
+  isHost = true; mode = 'game'; status = 'Opretter spil...'; keepCode = !!resume; setTimeout(() => { if (isHost && !demo){ keepCode = true; hostRelayStart(); if (status === 'Opretter spil...' || /spilserveren/.test(status)){ status = ''; setupShare(); broadcast(); } } }, 10000);
   if (!resume) Object.assign(HS, { code: newCode(), drunk: true, phase: 'lobby', players: [newPlayer(pid, myName || 'Vært')], order: [pid], turn: null, deck: DECK, bunke: 1, ev: null });
   const me = hp(pid); if (me && myName) me.name = myName;
   render(); openHostPeer();
@@ -541,7 +542,7 @@ function openHostPeer(){
   code = HS.code; setHash(code);
   try { if (peer && !peer.destroyed) peer.destroy(); } catch (e) {}
   peer = new Peer(PFX + code.toLowerCase());
-  peer.on('open', () => { hostOpening = false; keepCode = true; status = ''; setupShare(); broadcast(); });
+  peer.on('open', () => { hostOpening = false; keepCode = true; status = ''; setupShare(); broadcast(); hostRelayStart(); });
   peer.on('connection', c => {
     c.on('data', m => hostRecv(c, m));
     c.on('close', () => { if (c.pid && conns[c.pid] === c){ delete conns[c.pid]; broadcast(); } });
@@ -567,6 +568,7 @@ function hostCheck(){
 }
 setInterval(hostCheck, 5000);
 function joinStart(){
+  if (conn && conn.relay) return;
   isHost = false; mode = 'game'; denied = false;
   if (!S) status = 'Forbinder...';
   render();
@@ -576,14 +578,14 @@ function joinStart(){
   peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
   peer.on('error', e => {
     if (denied) return;
-    if (e.type === 'peer-unavailable'){ stuck = 0; status = S ? 'Værten er ikke til at få fat i. Prøver igen...' : 'Fandt ikke spillet ' + code + '. Tjek koden, eller vent på at værten åbner det. Prøver igen...'; render(); retry(4000); }
-    else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)){ status = 'Ingen forbindelse. Prøver igen...'; render(); clearTimeout(retryT); retryT = setTimeout(joinStart, 4000); }
+    if (e.type === 'peer-unavailable'){ stuck = 0; if (++unav >= 2){ joinRelay(); return; } status = S ? 'Værten er ikke til at få fat i. Prøver igen...' : 'Fandt ikke spillet ' + code + '. Tjek koden, eller vent på at værten åbner det. Prøver igen...'; render(); retry(4000); }
+    else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)){ status = 'Ingen forbindelse. Prøver igen...'; render(); clearTimeout(retryT); joinRelay(); }
   });
 }
 let stuck = 0;
 function retry(ms){ clearTimeout(retryT); retryT = setTimeout(connect, ms); }
 function connect(){
-  if (denied) return;
+  if (denied || (conn && conn.relay)) return;
   if (!peer || peer.destroyed) return joinStart();
   if (peer.disconnected){ try { peer.reconnect(); } catch (e) {} retry(2000); return; }
   const c = peer.connect(PFX + code.toLowerCase(), { reliable: true, serialization: 'json' });
@@ -592,7 +594,111 @@ function connect(){
   c.on('data', onMsg);
   c.on('close', () => { if (conn === c && !denied){ status = 'Forbindelsen til værten blev afbrudt. Prøver igen...'; render(); retry(2500); } });
   c.on('error', () => {});
-  setTimeout(() => { if (conn === c && !c.open && !denied){ try { c.close(); } catch (e) {} stuck++; if (stuck >= 2){ status = 'Spillet ' + code + ' er fundet, men forbindelsen til værten kan ikke åbnes. Det sker nogle gange på mobildata. Prøv at sætte begge telefoner på samme wifi. Prøver igen...'; render(); } retry(0); } }, 9000);
+  setTimeout(() => { if (conn === c && !c.open && !denied){ try { c.close(); } catch (e) {} stuck++; joinRelay(); } }, 9000);
+}
+const RELAY_GAME = 'blast';
+/* ---------- reserve route: messages through a public MQTT broker ----------
+   Used when phones cannot open a direct WebRTC connection (typical on mobile data).
+   The host always listens on the brokers; a guest switches over after one failed attempt. */
+const RELAY = (() => {
+  const BROKERS = [{ host: 'broker.hivemq.com', port: 8884, path: '/mqtt' }, { host: 'broker.emqx.io', port: 8084, path: '/mqtt' }];
+  const base = c => 'julefano/v1/' + RELAY_GAME + '/' + String(c).toLowerCase();
+  function client(bi, onMsg, onLost){
+    return new Promise(res => {
+      if (!window.Paho || !Paho.MQTT) return res(null);
+      const b = BROKERS[bi]; let c, done = false;
+      const fin = v => { if (!done){ done = true; res(v); } };
+      try { c = new Paho.MQTT.Client(b.host, b.port, b.path, 'jf' + Math.random().toString(36).slice(2, 14)); } catch (e) { return fin(null); }
+      c.onMessageArrived = m => { let d; try { d = JSON.parse(m.payloadString); } catch (e) { return; } onMsg(m.destinationName, d); };
+      c.onConnectionLost = () => { if (done) onLost && onLost(c); else fin(null); };
+      setTimeout(() => fin(null), 9000);
+      try { c.connect({ useSSL: true, timeout: 8, keepAliveInterval: 20, cleanSession: true, onSuccess: () => fin(c), onFailure: () => fin(null) }); } catch (e) { fin(null); }
+    });
+  }
+  function pub(c, topic, obj){ try { const m = new Paho.MQTT.Message(JSON.stringify(obj)); m.destinationName = topic; m.qos = 0; c.send(m); } catch (e) {} }
+  return { BROKERS, base, client, pub };
+})();
+const relayHubs = [];
+let relayCode = '';
+function hostRelayStart(){
+  if (!isHost || demo || !HS.code || relayCode === HS.code) return;
+  relayCode = HS.code;
+  relayHubs.forEach(h => { h.dead = true; try { h.c && h.c.disconnect(); } catch (e) {} });
+  relayHubs.length = 0;
+  RELAY.BROKERS.forEach((b, bi) => hostRelayOne(bi));
+}
+function hostRelayOne(bi){
+  const top = RELAY.base(relayCode), hub = { bi, c: null, conns: {}, lastObj: null, lastLive: 0, dead: false };
+  relayHubs.push(hub);
+  const onMsg = (topic, d) => {
+    if (hub.dead || topic !== top + '/h' || !d || typeof d.from !== 'string' || !d.m) return;
+    let rc = hub.conns[d.from];
+    if (!rc){ rc = relayConn(hub, d.from); hub.conns[d.from] = rc; }
+    rc.seen = Date.now();
+    if (d.m.t === 'hb'){ if (!(rc.pid && conns[rc.pid] === rc)) RELAY.pub(hub.c, top + '/c/' + d.from, { t: 'rehello' }); return; }
+    hostRecv(rc, d.m);
+  };
+  const go = async () => {
+    if (hub.dead) return;
+    const c = await RELAY.client(bi, onMsg, () => { if (hub.c === c){ hub.c = null; setTimeout(go, 3000); } });
+    if (hub.dead){ try { c && c.disconnect(); } catch (e) {} return; }
+    if (!c){ setTimeout(go, 8000); return; }
+    hub.c = c;
+    try { c.subscribe(top + '/h'); } catch (e) {}
+  };
+  go();
+}
+function relayConn(hub, from){
+  return {
+    relay: true, hub, from, seen: Date.now(), pid: null,
+    get open(){ return !!hub.c && Date.now() - this.seen < 16000; },
+    send(m){
+      if (!hub.c || !m) return;
+      const top = RELAY.base(relayCode);
+      if (m.t === 'state' || m.t === 'live'){
+        if (m === hub.lastObj) return;
+        if (m.t === 'live' && Date.now() - hub.lastLive < 150) return;
+        hub.lastObj = m; if (m.t === 'live') hub.lastLive = Date.now();
+        RELAY.pub(hub.c, top + '/all', m);
+      } else RELAY.pub(hub.c, top + '/c/' + from, m);
+    },
+    close(){ if (hub.conns[from] === this) delete hub.conns[from]; },
+    on(){}
+  };
+}
+setInterval(() => {
+  if (!isHost) return;
+  let gone = false;
+  for (const id in conns){ const c = conns[id]; if (c && c.relay && !c.open){ delete conns[id]; gone = true; } }
+  if (gone) broadcast();
+}, 4000);
+let relayJ = null, relayJoining = false, relayHb = 0, unav = 0;
+async function joinRelay(){
+  if (relayJ || relayJoining || denied || isHost) return;
+  relayJoining = true;
+  status = 'Den direkte forbindelse virker ikke her. Forbinder via reservevejen...'; render();
+  const top = RELAY.base(code);
+  let got = null;
+  for (let bi = 0; bi < RELAY.BROKERS.length && !got; bi++){
+    const c = await RELAY.client(bi, (topic, d) => {
+      if (topic !== top + '/all' && topic !== top + '/c/' + pid) return;
+      if (d && d.t === 'rehello'){ if (conn === relayJ && relayJ) relayJ.send({ t: 'hello', pid, name: myName }); return; }
+      if (d && d.t === 'state' && status) status = '';
+      onMsg(d);
+    }, lost => { if (relayJ && relayJ.c === lost){ relayJ = null; conn = null; status = 'Reservevejen blev afbrudt. Prøver igen...'; render(); setTimeout(joinRelay, 2000); } });
+    if (!c) continue;
+    try { c.subscribe(top + '/all'); c.subscribe(top + '/c/' + pid); } catch (e) { try { c.disconnect(); } catch (x) {} continue; }
+    got = c;
+  }
+  relayJoining = false;
+  if (!got){ status = 'Kunne ikke forbinde, heller ikke via reservevejen. Prøv at sætte telefonen på wifi. Prøver igen...'; render(); setTimeout(joinRelay, 6000); return; }
+  clearTimeout(retryT);
+  try { if (peer && !peer.destroyed) peer.destroy(); } catch (e) {}
+  relayJ = { c: got, relay: true, open: true, send(m){ RELAY.pub(got, top + '/h', { from: pid, m }); }, close(){} };
+  conn = relayJ;
+  relayJ.send({ t: 'hello', pid, name: myName });
+  clearInterval(relayHb); relayHb = setInterval(() => { if (conn === relayJ && relayJ) relayJ.send({ t: 'hb' }); }, 5000);
+  const t0 = Date.now(), again = setInterval(() => { if (S || conn !== relayJ || Date.now() - t0 > 40000) return clearInterval(again); relayJ.send({ t: 'hello', pid, name: myName }); }, 3000);
 }
 function send(msg){
   if (isHost){ hostRecv(null, msg); return; }

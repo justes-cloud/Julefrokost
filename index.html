@@ -285,6 +285,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches){ const sn = documen
 </script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script>
 (function(){
@@ -304,9 +305,39 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches){ const sn = documen
       setTimeout(() => fin(found), 7000);
     });
   }
+  const BROKERS = [{ host: 'broker.hivemq.com', port: 8884, path: '/mqtt' }, { host: 'broker.emqx.io', port: 8084, path: '/mqtt' }];
+  function mq(bi, onMsg){
+    return new Promise(res => {
+      if (!window.Paho || !Paho.MQTT) return res(null);
+      const b = BROKERS[bi]; let c, done = false; const fin = v => { if (!done){ done = true; res(v); } };
+      try { c = new Paho.MQTT.Client(b.host, b.port, b.path, 'jf' + Math.random().toString(36).slice(2, 14)); } catch (e) { return fin(null); }
+      c.onMessageArrived = m => { let d; try { d = JSON.parse(m.payloadString); } catch (e) { return; } onMsg(m.destinationName, d); };
+      c.onConnectionLost = () => fin(null);
+      setTimeout(() => fin(null), 9000);
+      try { c.connect({ useSSL: true, timeout: 8, keepAliveInterval: 20, onSuccess: () => fin(c), onFailure: () => fin(null) }); } catch (e) { fin(null); }
+    });
+  }
+  function mpub(c, topic, obj){ try { const m = new Paho.MQTT.Message(JSON.stringify(obj)); m.destinationName = topic; c.send(m); } catch (e) {} }
+  async function mqAny(onMsg){ for (let bi = 0; bi < BROKERS.length; bi++){ const c = await mq(bi, onMsg); if (c) return c; } return null; }
+  function echo(){
+    return new Promise(async res => {
+      const top = 'julefano/v1/echo/' + Math.random().toString(36).slice(2, 10); let c = null;
+      const t = setTimeout(() => { try { c && c.disconnect(); } catch (e) {} res(false); }, 15000);
+      c = await mqAny((tp, d) => { if (tp === top && d && d.ok){ clearTimeout(t); try { c.disconnect(); } catch (e) {} res(true); } });
+      if (!c){ clearTimeout(t); return res(false); }
+      try { c.subscribe(top); } catch (e) {}
+      setTimeout(() => mpub(c, top, { ok: 1 }), 300);
+    });
+  }
+  function testTop(code){ return 'julefano/v1/test/' + code.toLowerCase(); }
+  function showRelay(c, top, me){
+    tc = { open: true }; clearInterval(pingT);
+    out.innerHTML = '<div class="pair"><div class="verdict ok">Forbundet med din kammerat via reservevejen. I kan spille sammen.</div><div class="ping" id="ping">...</div><div class="lnk">svartid mellem jeres telefoner</div></div>';
+    pingT = setInterval(() => mpub(c, top + '/' + me, { t: 'ping', at: Date.now() }), 1000);
+  }
   async function check(){
     const btn = $('chkBtn'); btn.disabled = true;
-    out.innerHTML = '<ul class="checks">' + row('c1', 'Spilserveren', 'Tjekker...', 'run') + row('c2', 'Direkte forbindelse', 'Tjekker...', 'run') + row('c3', 'Reserveforbindelse', 'Tjekker...', 'run') + '</ul><div id="verd"></div>';
+    out.innerHTML = '<ul class="checks">' + row('c1', 'Spilserveren', 'Tjekker...', 'run') + row('c2', 'Direkte forbindelse', 'Tjekker...', 'run') + row('c3', 'Reserveforbindelse', 'Tjekker...', 'run') + row('c4', 'Beskedserver', 'Tjekker...', 'run') + '</ul><div id="verd"></div>';
     let s1 = false;
     if (await waitPeer()){
       s1 = await new Promise(res => { let p; try { p = new Peer(); } catch (e) { return res(false); } const t = setTimeout(() => { try { p.destroy(); } catch (e) {} res(false); }, 9000); p.on('open', () => { clearTimeout(t); setTimeout(() => { try { p.destroy(); } catch (e) {} }, 200); res(true); }); p.on('error', () => { clearTimeout(t); try { p.destroy(); } catch (e) {} res(false); }); });
@@ -316,8 +347,11 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches){ const sn = documen
     set('c2', 'Direkte forbindelse', s2 ? 'Telefonen kan forbinde direkte til de andre' : 'Nettet her blokerer direkte forbindelser', s2 ? 'ok' : 'warnc');
     const s3 = await gather([TURN], 'relay', 'relay');
     set('c3', 'Reserveforbindelse', s3 ? 'Virker, hvis den direkte vej er lukket, fx på mobildata' : 'Reservevejen svarer ikke lige nu', s3 ? 'ok' : 'warnc');
+    const s4 = await echo();
+    set('c4', 'Beskedserver', s4 ? 'Spillene skifter selv hertil, hvis telefonerne ikke kan forbinde direkte' : 'Svarer ikke lige nu', s4 ? 'ok' : 'warnc');
     let v;
-    if (!s1) v = ['bad', 'Telefonen kan ikke komme på spilserveren. Tjek internettet, og prøv igen.'];
+    if (!s1 && !s4) v = ['bad', 'Telefonen kan ikke komme på spilserveren. Tjek internettet, og prøv igen.'];
+    else if (s4) v = ['ok', 'Din telefon er klar til julefrokosten.'];
     else if (s2 && s3) v = ['ok', 'Din telefon er klar til julefrokosten.'];
     else if (s3 || s2) v = ['warnc', 'Det virker sandsynligvis. Hvis nogen ikke kan komme ind, så sæt alle telefoner på samme wifi.'];
     else v = ['bad', 'Forbindelser er blokeret på dette net. Prøv et andet wifi eller mobildata.'];
@@ -342,6 +376,9 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches){ const sn = documen
     try { tp && tp.destroy(); } catch (e) {}
     tp = new Peer('fanotest-' + code.toLowerCase());
     tp.on('connection', c => c.on('open', () => showConnected(c, 'din kammerat')));
+    const top = testTop(code); let hc = null;
+    hc = await mqAny((t, d) => { if (!d) return; if (t === top + '/g' && d.t === 'ping'){ mpub(hc, top + '/h', { t: 'pong', at: d.at }); if (!tc) showRelay(hc, top, 'h'); } else if (t === top + '/g' && d.t === 'pong' || t === top + '/h' && d.t === 'pong'){ } });
+    if (hc){ try { hc.subscribe(top + '/g'); } catch (e) {} hc.onMessageArrived = (orig => m => { orig(m); let d; try { d = JSON.parse(m.payloadString); } catch (e) { return; } if (d && d.t === 'pong'){ const el = $('ping'); if (el) el.textContent = (Date.now() - d.at) + ' ms'; } })(hc.onMessageArrived); }
     tp.on('error', () => { const el = $('pst'); if (el) el.textContent = 'Kunne ikke nå spilserveren. Prøv igen.'; });
     const t = setTimeout(() => { const el = $('pst'); if (el && !tc) el.textContent = 'Stadig ingen forbindelse. Hvis din kammerat har åbnet linket, så prøv begge på samme wifi.'; }, 30000);
   }
@@ -355,10 +392,22 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches){ const sn = documen
       tries++;
       const c = p.connect('fanotest-' + code.toLowerCase(), { reliable: true, serialization: 'json' });
       c.on('open', () => showConnected(c, 'din kammerat'));
-      setTimeout(() => { if (!c.open && !tc){ try { c.close(); } catch (e) {} if (tries < 4) go(); else out.innerHTML = '<div class="verdict bad">Telefonerne fandt hinanden, men kunne ikke forbinde. Prøv begge på samme wifi.</div>'; } }, 9000);
+      setTimeout(() => { if (!c.open && !tc){ try { c.close(); } catch (e) {} if (tries < 2) go(); else viaRelay(); } }, 9000);
     };
+    let relayTried = false;
+    async function viaRelay(){
+      if (relayTried || tc) return; relayTried = true;
+      try { p.destroy(); } catch (e) {}
+      out.innerHTML = '<div class="pair"><p>Den direkte vej virker ikke her. Prøver reservevejen...</p></div>';
+      const top = testTop(code); let c = null;
+      c = await mqAny((t, d) => { if (!d) return; if (t === top + '/h'){ if (d.t === 'pong'){ if (!tc) showRelay(c, top, 'g'); const el = $('ping'); if (el) el.textContent = (Date.now() - d.at) + ' ms'; } else if (d.t === 'ping') mpub(c, top + '/g', { t: 'pong', at: d.at }); } });
+      if (!c){ out.innerHTML = '<div class="verdict bad">Kunne ikke forbinde, heller ikke via reservevejen. Prøv begge på samme wifi.</div>'; return; }
+      try { c.subscribe(top + '/h'); } catch (e) {}
+      const t0 = Date.now(), iv = setInterval(() => { if (tc || Date.now() - t0 > 20000){ clearInterval(iv); if (!tc) out.innerHTML = '<div class="verdict bad">Fandt ikke din kammerat. Bed ham trykke "Test med en kammerat" igen og sende et nyt link.</div>'; return; } mpub(c, top + '/g', { t: 'ping', at: Date.now() }); }, 1000);
+    }
     p.on('open', go);
-    p.on('error', e => { if (e.type === 'peer-unavailable'){ out.innerHTML = '<div class="verdict warnc">Fandt ikke testen ' + code + '. Bed din kammerat trykke "Test med en kammerat" igen og sende et nyt link.</div>'; } });
+    setTimeout(() => { if (!tc && !p.open) viaRelay(); }, 10000);
+    p.on('error', e => { if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error'){ viaRelay(); return; } if (e.type === 'peer-unavailable' && !relayTried){ viaRelay(); return; } if (e.type === 'peer-unavailable'){ out.innerHTML = '<div class="verdict warnc">Fandt ikke testen ' + code + '. Bed din kammerat trykke "Test med en kammerat" igen og sende et nyt link.</div>'; } });
   }
   $('chkBtn').addEventListener('click', check);
   $('pairBtn').addEventListener('click', pair);
